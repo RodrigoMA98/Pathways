@@ -22,11 +22,11 @@ RSpec.describe "Pages", type: :request do
   end
 
   describe "GET /compare" do
-    it "shows the compare placeholder and marks that tab current" do
+    it "shows the Compare cities page and marks that tab current" do
       get compare_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Side-by-side city comparison is coming later.")
+      expect(response.body).to include("Same job, two cities")
       doc = Nokogiri::HTML(response.body)
       expect(doc.css("nav a[aria-current='page']").map(&:text)).to eq ["Compare cities"]
     end

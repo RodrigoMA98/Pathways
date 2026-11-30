@@ -1,0 +1,35 @@
+<%# Career and two cities. Everything else (education, borrow, savings, months) is carried along as hidden fields. %>
+<%
+  select_classes = "w-full cursor-pointer rounded-[14px] border-2 border-charcoal bg-white px-3.5 py-3"
+  label_classes = "mb-1.5 block font-bold"
+%>
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="compare-heading">
+  <h2 class="text-[1.6rem] font-extrabold tracking-tight" id="compare-heading">Same job, two cities</h2>
+  <p class="mt-1 text-[0.95rem] text-muted">Your loan, savings and safety net choices carry over from the simulator.</p>
+
+  <%= form_with url: compare_path, method: :get,
+        data: {controller: "choices", turbo_frame: "comparison", turbo_action: "advance", action: "change->choices#submit"} do %>
+    <%= hidden_field_tag :education_level_id, choices.education_level&.id, id: nil %>
+    <%= hidden_field_tag :borrow, choices.borrow, id: nil %>
+    <%= hidden_field_tag :savings, choices.savings, id: nil %>
+    <%= hidden_field_tag :months, choices.months, id: nil %>
+
+    <div class="mt-4 grid gap-4.5 md:grid-cols-3">
+      <div>
+        <%= label_tag :compare_career, "Career", class: label_classes %>
+        <%= select_tag :career_id, options_from_collection_for_select(careers, :id, :name, choices.career&.id),
+              id: "compare_career", class: select_classes %>
+      </div>
+      <div>
+        <%= label_tag :compare_city_a, "City A", class: label_classes %>
+        <%= select_tag :city_a_id, options_from_collection_for_select(cities, :id, :name, choices.city_a&.id),
+              id: "compare_city_a", class: select_classes %>
+      </div>
+      <div>
+        <%= label_tag :compare_city_b, "City B", class: label_classes %>
+        <%= select_tag :city_b_id, options_from_collection_for_select(cities, :id, :name, choices.city_b&.id),
+              id: "compare_city_b", class: select_classes %>
+      </div>
+    </div>
+  <% end %>
+</section>

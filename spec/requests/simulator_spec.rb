@@ -98,6 +98,24 @@ RSpec.describe "Simulator", type: :request do
       expect(results_text).to include("$4,471")
     end
 
+    describe "compare button" do
+      it "opens the Compare cities page with the current choices" do
+        electrician = Career.find_by!(name: "Electrician")
+        denver = City.find_by!(name: "Denver, CO")
+
+        get root_path, params: {career_id: electrician.id, city_id: denver.id, borrow: 15_000, savings: 25, months: 6}
+
+        link = doc.at_css("turbo-frame#results a")
+        expect(link.text).to eq "Compare this job in two cities"
+        expect(link["data-turbo-frame"]).to eq "_top"
+        expect(URI(link["href"]).path).to eq "/compare"
+        expect(Rack::Utils.parse_query(URI(link["href"]).query)).to include(
+          "career_id" => electrician.id.to_s, "city_a_id" => denver.id.to_s,
+          "borrow" => "15000", "savings" => "25", "months" => "6"
+        )
+      end
+    end
+
     describe "safety net" do
       let(:card) { doc.at_css("turbo-frame#results [aria-labelledby='safety-net-heading']") }
       let(:card_text) { card.text.squish }

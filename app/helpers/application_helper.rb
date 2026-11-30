@@ -123,4 +123,85 @@ module ApplicationHelper
     label += " The first #{MAX_SAFETY_NET_DOTS} dots are shown." if rounded > MAX_SAFETY_NET_DOTS
     label
   end
+
+  # --- Compare cities (display only; the numbers come from CityComparison) ---
+
+  # A value in the comparison table, like "$24,922", "19.4%" or "11.7 months".
+  def comparison_value_text(row, value)
+    return "Data coming soon" if value.nil?
+
+    case row.unit
+    when :dollars then money_or_soon(value)
+    when :points then percent_or_soon(value, 1)
+    when :months then "#{number_with_precision(value, precision: 1)} months"
+    end
+  end
+
+  # One cell for city A or B: the value, plus a word like "Affordable".
+  def comparison_cell(row, side)
+    value = row.public_send(side)
+    label = row.public_send(:"#{side}_label")
+    return label if value.nil? && label
+    return "Data coming soon" if value.nil?
+    return comparison_value_text(row, value) unless label
+
+    safe_join([
+      comparison_value_text(row, value),
+      " ",
+      content_tag(:span, label, class: "ml-1.5 whitespace-nowrap rounded-full border-2 border-current px-2 py-px text-[0.8rem] font-extrabold")
+    ])
+  end
+
+  # "$7,364 less", "2.8 points more" or "Same" (B compared with A).
+  def comparison_difference_main(row)
+    case row.status
+    when :unknown then return "Data coming soon"
+    when :not_comparable then return "n/a"
+    end
+
+    amount = row.difference.abs
+    text = case row.unit
+    when :dollars then (amount.round == 0) ? nil : number_to_currency(amount, precision: 0)
+    when :points then ((amount * 100).round(1) == 0) ? nil : "#{number_with_precision(amount * 100, precision: 1)} points"
+    when :months then (amount.round(1) == 0) ? nil : "#{number_with_precision(amount, precision: 1)} months"
+    end
+    return "Same" if text.nil?
+
+    "#{text} #{row.difference.positive? ? "more" : "less"}"
+  end
+
+  # The Difference column: the main text, and the percent change for dollar rows.
+  def comparison_difference(row)
+    main = comparison_difference_main(row)
+    return main unless row.unit == :dollars && row.status == :ok && !row.change.nil? && main != "Same"
+
+    safe_join([main, " ", content_tag(:small, "#{percent_or_soon(row.change.abs, 1)} #{row.difference.positive? ? "more" : "less"}", class: "block text-[0.85rem] font-semibold opacity-80")])
+  end
+
+  # "IL charges about 4.95% state income tax." or "TX has no state income tax."
+  def state_tax_note(city)
+    return "#{city.state}: state income tax is Data coming soon." if city.state_income_tax_rate.nil?
+    return "#{city.state} has no state income tax." if city.state_income_tax_rate.zero?
+
+    rate = number_to_percentage(city.state_income_tax_rate * 100, precision: 2, strip_insignificant_zeros: true)
+    "#{city.state} charges about #{rate} state income tax."
+  end
+
+  # The one or two sentence takeaway under the table.
+  def comparison_takeaway(comparison, city_a, city_b)
+    gap = comparison.biggest_gap
+
+    if gap
+      sentence = safe_join([
+        content_tag(:strong, "Biggest gap: #{gap.label.downcase}."),
+        " In #{city_b.name} it is #{comparison_difference_main(gap).downcase} than in #{city_a.name}."
+      ])
+      note = comparison.state_rates_differ? ? content_tag(:small, "#{state_tax_note(city_a)} #{state_tax_note(city_b)}", class: "mt-1.5 block text-[0.9rem] text-muted") : nil
+      safe_join([sentence, " ", note])
+    elsif comparison.similar?
+      "These two cities look the same for this job."
+    else
+      "Data coming soon"
+    end
+  end
 end

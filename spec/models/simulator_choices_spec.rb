@@ -19,8 +19,8 @@ RSpec.describe SimulatorChoices do
     austin = City.find_by!(name: "Austin, TX")
     trade = EducationLevel.find_by!(name: "Trade school or certificate")
 
-    choices = described_class.new(career_id: electrician.id, city_id: austin.id, education_level_id: trade.id,
-      borrow: "25000", savings: "20", months: "5")
+    choices = described_class.new({career_id: electrician.id, city_id: austin.id, education_level_id: trade.id,
+      borrow: "25000", savings: "20", months: "5"})
 
     expect(choices.career).to eq electrician
     expect(choices.city).to eq austin
@@ -31,7 +31,7 @@ RSpec.describe SimulatorChoices do
   end
 
   it "falls back to defaults for ids that do not exist" do
-    choices = described_class.new(career_id: "0", city_id: "abc", education_level_id: "-1")
+    choices = described_class.new({career_id: "0", city_id: "abc", education_level_id: "-1"})
 
     expect(choices.career.name).to eq "Registered Nurse"
     expect(choices.city.name).to eq "Chicago, IL"
@@ -39,17 +39,17 @@ RSpec.describe SimulatorChoices do
   end
 
   it "keeps sliders inside their ranges and on their steps" do
-    choices = described_class.new(borrow: "999999", savings: "-5", months: "9")
+    choices = described_class.new({borrow: "999999", savings: "-5", months: "9"})
     expect([choices.borrow, choices.savings, choices.months]).to eq [100_000, 0, 6]
 
-    choices = described_class.new(borrow: "12000", savings: "12", months: "oops")
+    choices = described_class.new({borrow: "12000", savings: "12", months: "oops"})
     expect([choices.borrow, choices.savings, choices.months]).to eq [10_000, 10, 3]
   end
 
   it "starts borrow at the education level's typical amount when no borrow param is sent" do
     master = EducationLevel.find_by!(name: "Master's degree")
 
-    expect(described_class.new(education_level_id: master.id).borrow).to eq 70_000
+    expect(described_class.new({education_level_id: master.id}).borrow).to eq 70_000
   end
 
   it "looks up the salary and rent for the chosen career and city" do

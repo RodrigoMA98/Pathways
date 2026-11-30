@@ -12,9 +12,9 @@ class SimulatorChoices
 
   attr_reader :career, :city, :education_level, :borrow, :savings, :months
 
-  def initialize(params = {})
+  def initialize(params = {}, default_city: DEFAULT_CITY)
     @career = Career.find_by(id: params[:career_id]) || Career.find_by(name: DEFAULT_CAREER) || Career.first
-    @city = City.find_by(id: params[:city_id]) || City.find_by(name: DEFAULT_CITY) || City.first
+    @city = City.find_by(id: params[:city_id]) || City.find_by(name: default_city) || City.first
     @education_level = EducationLevel.find_by(id: params[:education_level_id]) ||
       EducationLevel.find_by(name: DEFAULT_EDUCATION) || EducationLevel.first
 
@@ -47,6 +47,21 @@ class SimulatorChoices
 
   def fixed_costs
     %w[food utilities transport fun].to_h { |key| [key.to_sym, Assumption.value_of(key)] }
+  end
+
+  # All the numbers for this career and city, ready to show.
+  def results
+    @results ||= SimulatorResults.new(
+      gross: annual_salary,
+      state_rate: city&.state_income_tax_rate,
+      monthly_rent: monthly_rent,
+      borrow: borrow,
+      savings_percent: savings,
+      loan_rate: loan_rate,
+      loan_years: loan_years,
+      fixed_costs: fixed_costs,
+      safety_net_months: months
+    )
   end
 
   private

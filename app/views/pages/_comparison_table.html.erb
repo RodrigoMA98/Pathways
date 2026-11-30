@@ -1,0 +1,50 @@
+<%# Every number here comes from CityComparison. No math in this view. %>
+<% city_a = choices.city_a %>
+<% city_b = choices.city_b %>
+<% gap = comparison.biggest_gap %>
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-label="City comparison">
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse">
+      <caption class="text-left text-[0.95rem] text-muted [caption-side:top]">Every dollar amount is a yearly total unless the row says "a month".</caption>
+      <thead>
+        <tr class="border-b-[3px] border-charcoal text-left text-[1.05rem]">
+          <th scope="col" class="px-3.5 py-4">What we compare</th>
+          <th scope="col" class="px-3.5 py-4"><%= city_a&.name %></th>
+          <th scope="col" class="px-3.5 py-4"><%= city_b&.name %></th>
+          <th scope="col" class="px-3.5 py-4">Difference (<%= city_b&.name %> vs <%= city_a&.name %>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% comparison.rows.each do |row| %>
+          <% biggest = row.equal?(gap) %>
+          <tr class="<%= biggest ? "bg-burgundy text-cream" : "border-b border-line" %>">
+            <th scope="row" class="px-3.5 py-4 text-left text-[1.15rem] font-bold <%= "rounded-l-2xl" if biggest %>">
+              <%= row.label %>
+              <% if row.note %>
+                <small class="block text-[0.85rem] font-medium <%= biggest ? "text-gold-soft" : "text-muted" %>"><%= row.note %></small>
+              <% end %>
+              <% if biggest %>
+                <span class="mt-1 inline-block rounded-full bg-gold px-2.5 py-0.5 text-[0.8rem] font-extrabold text-charcoal">Biggest gap</span>
+              <% end %>
+            </th>
+            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :a) %></td>
+            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :b) %></td>
+            <td class="px-3.5 py-4 font-extrabold tabular-nums <%= "rounded-r-2xl" if biggest %>"><%= comparison_difference(row) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4.5 rounded-[18px] border-2 border-gold bg-gold-soft px-5.5 py-4.5 text-[1.2rem]" aria-live="polite">
+    <%= comparison_takeaway(comparison, city_a, city_b) %>
+  </div>
+
+  <div class="mt-5">
+    <%= link_to "Back to simulator",
+          root_path(career_id: choices.career&.id, city_id: city_a&.id, education_level_id: choices.education_level&.id,
+            borrow: choices.borrow, savings: choices.savings, months: choices.months),
+          class: "inline-block rounded-full border-[3px] border-burgundy px-6 py-3 text-[1.05rem] font-extrabold text-burgundy hover:bg-burgundy-dark hover:text-cream",
+          data: {turbo_frame: "_top"} %>
+  </div>
+</section>

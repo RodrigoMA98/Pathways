@@ -8,6 +8,8 @@
 # transport, fun), and months of safety net wanted. Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
 class SimulatorResults
+  attr_reader :state_rate
+
   def initialize(gross:, state_rate:, monthly_rent:, borrow:, savings_percent:, loan_rate:, loan_years:, fixed_costs:, safety_net_months:)
     parsed = BigDecimal(gross.to_s, exception: false)
     @gross = parsed && [parsed, 0].max
@@ -33,6 +35,11 @@ class SimulatorResults
     return if @gross.nil?
 
     @gross / 12
+  end
+
+  # Federal, payroll and state tax added up, for the year.
+  def total_taxes
+    @take_home.total_tax
   end
 
   # Pay that reaches your bank account after the three taxes.

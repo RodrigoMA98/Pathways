@@ -25,4 +25,12 @@
       <span aria-hidden="true">&#9888;</span> Heads up: your spending and savings are more than your take-home pay, so this plan may not be realistic as set.
     </p>
   <% end %>
+
+  <div class="mt-5">
+    <%= link_to "Compare this job in two cities",
+          compare_path(career_id: choices.career&.id, city_a_id: choices.city&.id, education_level_id: choices.education_level&.id,
+            borrow: choices.borrow, savings: choices.savings, months: choices.months),
+          class: "inline-block rounded-full border-[3px] border-burgundy bg-burgundy px-6 py-3 text-[1.05rem] font-extrabold text-cream hover:bg-burgundy-dark",
+          data: {turbo_frame: "_top"} %>
+  </div>
 </section>
