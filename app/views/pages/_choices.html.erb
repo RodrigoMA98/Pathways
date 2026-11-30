@@ -1,0 +1,72 @@
+<%# "Your choices" card. The form sends a GET request, so the choices live in the URL only. %>
+<%
+  select_classes = "w-full cursor-pointer rounded-[14px] border-2 border-charcoal bg-white px-3.5 py-3"
+  range_classes = "h-[30px] w-full cursor-pointer accent-burgundy"
+  label_classes = "mb-1.5 block font-bold"
+%>
+<aside class="rounded-3xl border border-line bg-paper p-6 md:sticky md:top-4" aria-label="Your choices">
+  <h2 class="text-xl font-extrabold tracking-tight">Your choices</h2>
+
+  <%= form_with url: root_path, method: :get,
+        data: {
+          controller: "choices",
+          turbo_frame: "results",
+          turbo_action: "advance",
+          action: "change->choices#submit input->choices#show"
+        } do %>
+    <div class="mt-4">
+      <%= label_tag :career, "Career", class: label_classes %>
+      <%= select_tag :career_id, options_from_collection_for_select(careers, :id, :name, choices.career&.id),
+            id: "career", class: select_classes %>
+    </div>
+
+    <div class="mt-5">
+      <%= label_tag :city, "City", class: label_classes %>
+      <%= select_tag :city_id, options_from_collection_for_select(cities, :id, :name, choices.city&.id),
+            id: "city", class: select_classes %>
+    </div>
+
+    <div class="mt-5">
+      <%= label_tag :education, "Education path", class: label_classes %>
+      <%= select_tag :education_level_id,
+            options_for_select(education_levels.map { |level| [level.name, level.id, {data: {borrow: level.typical_borrow}}] }, choices.education_level&.id),
+            id: "education", class: select_classes, aria: {describedby: "education-help"},
+            data: {action: "change->choices#resetBorrow"} %>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="education-help">Changing this resets the loan slider to a typical amount.</p>
+    </div>
+
+    <div class="mt-5" data-field>
+      <div class="flex items-baseline justify-between gap-2">
+        <%= label_tag :borrow, "Amount I might borrow", class: "font-bold" %>
+        <output for="borrow" class="text-[1.1rem] font-extrabold text-burgundy tabular-nums"><%= number_to_currency(choices.borrow, precision: 0) %></output>
+      </div>
+      <%= range_field_tag :borrow, choices.borrow, min: SimulatorChoices::BORROW[:min], max: SimulatorChoices::BORROW[:max], step: SimulatorChoices::BORROW[:step],
+            id: "borrow", class: range_classes, aria: {describedby: "borrow-help"},
+            data: {format: "money", choices_target: "borrow"} %>
+      <div class="flex justify-between text-[0.8rem] text-muted"><span>$0</span><span>$100,000</span></div>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="borrow-help">Paid back over 10 years (sample).</p>
+    </div>
+
+    <div class="mt-5" data-field>
+      <div class="flex items-baseline justify-between gap-2">
+        <%= label_tag :savings, "Savings rate", class: "font-bold" %>
+        <output for="savings" class="text-[1.1rem] font-extrabold text-burgundy tabular-nums"><%= choices.savings %>%</output>
+      </div>
+      <%= range_field_tag :savings, choices.savings, min: SimulatorChoices::SAVINGS[:min], max: SimulatorChoices::SAVINGS[:max], step: SimulatorChoices::SAVINGS[:step],
+            id: "savings", class: range_classes, aria: {describedby: "savings-help"}, data: {format: "percent"} %>
+      <div class="flex justify-between text-[0.8rem] text-muted"><span>0%</span><span>30%</span></div>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="savings-help">Share of take-home pay you save each month.</p>
+    </div>
+
+    <div class="mt-5" data-field>
+      <div class="flex items-baseline justify-between gap-2">
+        <%= label_tag :months, "Safety net months", class: "font-bold" %>
+        <output for="months" class="text-[1.1rem] font-extrabold text-burgundy tabular-nums"><%= choices.months %></output>
+      </div>
+      <%= range_field_tag :months, choices.months, min: SimulatorChoices::MONTHS[:min], max: SimulatorChoices::MONTHS[:max], step: SimulatorChoices::MONTHS[:step],
+            id: "months", class: range_classes, aria: {describedby: "months-help"}, data: {format: "number"} %>
+      <div class="flex justify-between text-[0.8rem] text-muted"><span>1</span><span>6</span></div>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="months-help">How many months of expenses you want saved.</p>
+    </div>
+  <% end %>
+</aside>

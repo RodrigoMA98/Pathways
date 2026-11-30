@@ -1,0 +1,46 @@
+# The student's choices for one page view. Nothing is saved: the values come
+# from the URL params, and anything missing or out of range gets a safe default.
+# This class only picks and tidies values. It does no finance math.
+class SimulatorChoices
+  DEFAULT_CAREER = "Registered Nurse"
+  DEFAULT_CITY = "Chicago, IL"
+  DEFAULT_EDUCATION = "Bachelor's degree"
+
+  BORROW = {min: 0, max: 100_000, step: 5_000}.freeze
+  SAVINGS = {min: 0, max: 30, step: 5, default: 15}.freeze # percent of take-home pay
+  MONTHS = {min: 1, max: 6, step: 1, default: 3}.freeze # months of expenses to save
+
+  attr_reader :career, :city, :education_level, :borrow, :savings, :months
+
+  def initialize(params = {})
+    @career = Career.find_by(id: params[:career_id]) || Career.find_by(name: DEFAULT_CAREER) || Career.first
+    @city = City.find_by(id: params[:city_id]) || City.find_by(name: DEFAULT_CITY) || City.first
+    @education_level = EducationLevel.find_by(id: params[:education_level_id]) ||
+      EducationLevel.find_by(name: DEFAULT_EDUCATION) || EducationLevel.first
+
+    @borrow = snap(params[:borrow], BORROW, education_level&.typical_borrow || 0)
+    @savings = snap(params[:savings], SAVINGS, SAVINGS[:default])
+    @months = snap(params[:months], MONTHS, MONTHS[:default])
+  end
+
+  # Yearly pay for this career in this city. nil if we do not have it yet.
+  def annual_salary
+    return if career.nil? || city.nil?
+
+    WageEstimate.find_by(career: career, city: city)&.annual_median
+  end
+
+  # One bedroom rent per month. nil if we do not have it yet.
+  def monthly_rent
+    city&.rent_1br_monthly
+  end
+
+  private
+
+  # Turn a param into a whole number inside the slider range, on a slider step.
+  def snap(value, range, fallback)
+    number = Integer(value, exception: false) || fallback
+    number = number.clamp(range[:min], range[:max])
+    range[:min] + ((number - range[:min]).to_f / range[:step]).round * range[:step]
+  end
+end

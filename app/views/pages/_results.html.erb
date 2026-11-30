@@ -1,0 +1,23 @@
+<%# Plain numbers only for now. No tax, loan payment or savings math yet. %>
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="results-heading">
+  <% if choices.career && choices.city %>
+    <h2 class="text-xl font-extrabold tracking-tight" id="results-heading"><%= choices.career.name %> in <%= choices.city.name %></h2>
+  <% else %>
+    <h2 class="text-xl font-extrabold tracking-tight" id="results-heading">Pick a career and a city</h2>
+  <% end %>
+
+  <dl class="mt-5 grid gap-4 sm:grid-cols-3">
+    <div>
+      <dt class="text-[0.95rem] text-muted">Salary per year</dt>
+      <dd class="text-[1.6rem] font-extrabold tabular-nums"><%= money_or_soon(choices.annual_salary) %></dd>
+    </div>
+    <div>
+      <dt class="text-[0.95rem] text-muted">Rent per month (1 bedroom)</dt>
+      <dd class="text-[1.6rem] font-extrabold tabular-nums"><%= money_or_soon(choices.monthly_rent) %></dd>
+    </div>
+    <div>
+      <dt class="text-[0.95rem] text-muted">Amount borrowed</dt>
+      <dd class="text-[1.6rem] font-extrabold tabular-nums"><%= money_or_soon(choices.borrow) %></dd>
+    </div>
+  </dl>
+</section>

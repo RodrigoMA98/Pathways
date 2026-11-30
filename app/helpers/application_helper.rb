@@ -7,4 +7,11 @@ module ApplicationHelper
       model.exists?(source: DUMMY_SOURCE)
     end
   end
+
+  # "$97,550" for a number, or "Data coming soon" when we do not have it (nil).
+  def money_or_soon(amount)
+    return "Data coming soon" if amount.nil?
+
+    number_to_currency(amount, precision: 0)
+  end
 end

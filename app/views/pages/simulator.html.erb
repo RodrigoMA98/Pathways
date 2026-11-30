@@ -1,6 +1,9 @@
 <% content_for :title, "Pathways: Simulator" %>
 
-<section class="rounded-3xl border border-line bg-paper px-7 py-6">
-  <h2 class="text-xl font-extrabold tracking-tight">Simulator</h2>
-  <p class="mt-1 text-muted">Controls and results are coming in the next steps.</p>
-</section>
+<div class="grid items-start gap-7 md:grid-cols-[290px_1fr]">
+  <%= render "choices", choices: @choices, careers: @careers, cities: @cities, education_levels: @education_levels %>
+
+  <%= turbo_frame_tag "results" do %>
+    <%= render "results", choices: @choices %>
+  <% end %>
+</div>

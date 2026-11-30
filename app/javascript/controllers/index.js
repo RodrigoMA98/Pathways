@@ -6,3 +6,6 @@ import { application } from "./application"
 
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
+
+import ChoicesController from "./choices_controller"
+application.register("choices", ChoicesController)

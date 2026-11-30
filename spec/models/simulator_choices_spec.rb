@@ -1,0 +1,78 @@
+require "rails_helper"
+
+RSpec.describe SimulatorChoices do
+  before { load Rails.root.join("db/seeds.rb") }
+
+  it "uses the defaults when there are no params" do
+    choices = described_class.new({})
+
+    expect(choices.career.name).to eq "Registered Nurse"
+    expect(choices.city.name).to eq "Chicago, IL"
+    expect(choices.education_level.name).to eq "Bachelor's degree"
+    expect(choices.borrow).to eq 40_000
+    expect(choices.savings).to eq 15
+    expect(choices.months).to eq 3
+  end
+
+  it "reads choices from params" do
+    electrician = Career.find_by!(name: "Electrician")
+    austin = City.find_by!(name: "Austin, TX")
+    trade = EducationLevel.find_by!(name: "Trade school or certificate")
+
+    choices = described_class.new(career_id: electrician.id, city_id: austin.id, education_level_id: trade.id,
+      borrow: "25000", savings: "20", months: "5")
+
+    expect(choices.career).to eq electrician
+    expect(choices.city).to eq austin
+    expect(choices.education_level).to eq trade
+    expect(choices.borrow).to eq 25_000
+    expect(choices.savings).to eq 20
+    expect(choices.months).to eq 5
+  end
+
+  it "falls back to defaults for ids that do not exist" do
+    choices = described_class.new(career_id: "0", city_id: "abc", education_level_id: "-1")
+
+    expect(choices.career.name).to eq "Registered Nurse"
+    expect(choices.city.name).to eq "Chicago, IL"
+    expect(choices.education_level.name).to eq "Bachelor's degree"
+  end
+
+  it "keeps sliders inside their ranges and on their steps" do
+    choices = described_class.new(borrow: "999999", savings: "-5", months: "9")
+    expect([choices.borrow, choices.savings, choices.months]).to eq [100_000, 0, 6]
+
+    choices = described_class.new(borrow: "12000", savings: "12", months: "oops")
+    expect([choices.borrow, choices.savings, choices.months]).to eq [10_000, 10, 3]
+  end
+
+  it "starts borrow at the education level's typical amount when no borrow param is sent" do
+    master = EducationLevel.find_by!(name: "Master's degree")
+
+    expect(described_class.new(education_level_id: master.id).borrow).to eq 70_000
+  end
+
+  it "looks up the salary and rent for the chosen career and city" do
+    choices = described_class.new({})
+
+    expect(choices.annual_salary).to eq 97_550
+    expect(choices.monthly_rent).to eq 1581
+  end
+
+  it "returns nil for salary and rent when they are unknown" do
+    WageEstimate.update_all(annual_median: nil)
+    City.update_all(rent_1br_monthly: nil)
+    choices = described_class.new({})
+
+    expect(choices.annual_salary).to be_nil
+    expect(choices.monthly_rent).to be_nil
+  end
+
+  it "does not crash with an empty database" do
+    [WageEstimate, Career, City, EducationLevel].each(&:delete_all)
+    choices = described_class.new({})
+
+    expect([choices.career, choices.city, choices.annual_salary, choices.monthly_rent]).to all(be_nil)
+    expect(choices.borrow).to eq 0
+  end
+end
