@@ -35,6 +35,20 @@ class SimulatorChoices
     city&.rent_1br_monthly
   end
 
+  # Loan terms and monthly fixed costs come from the assumptions table.
+  # nil if an assumption is missing.
+  def loan_rate
+    Assumption.value_of("loan_rate")
+  end
+
+  def loan_years
+    Assumption.value_of("loan_years")
+  end
+
+  def fixed_costs
+    %w[food utilities transport fun].to_h { |key| [key.to_sym, Assumption.value_of(key)] }
+  end
+
   private
 
   # Turn a param into a whole number inside the slider range, on a slider step.

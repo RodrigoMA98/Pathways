@@ -73,4 +73,22 @@ module ApplicationHelper
       "$#{dollars[:payroll_tax]} to payroll tax, $#{dollars[:state_tax]} to state tax, " \
       "and $#{dollars[:rent]} to rent. That leaves about $#{dollars[:left_after_rent]}."
   end
+
+  BUDGET_OUTFLOWS = %i[rent loan_payment food utilities transport fun savings].freeze
+
+  # Money going out shows with a minus sign, like "-$1,581". Money in and
+  # money left show as they are.
+  def budget_amount(line)
+    return money_or_soon(line.amount) unless BUDGET_OUTFLOWS.include?(line.key) && line.amount.positive?
+
+    "-#{money_or_soon(line.amount)}"
+  end
+
+  # "Paid back over 10 years at 6.52% (sample)." from the assumptions table.
+  def loan_terms_text(rate, years)
+    return "Loan terms: Data coming soon" if rate.nil? || years.nil?
+
+    "Paid back over #{pluralize(number_with_precision(years, precision: 1, strip_insignificant_zeros: true), "year")} " \
+      "at #{percent_or_soon(rate, 2)} (sample)."
+  end
 end

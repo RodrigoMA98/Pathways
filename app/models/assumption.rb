@@ -19,4 +19,9 @@
 class Assumption < ApplicationRecord
   validates :key, presence: true, uniqueness: true
   validates :source, :as_of, presence: true
+
+  # The number stored under a key (like "loan_rate"), or nil if there is none.
+  def self.value_of(key)
+    find_by(key: key)&.value
+  end
 end

@@ -3,8 +3,14 @@ require "rails_helper"
 RSpec.describe SimulatorResults do
   def cents(value) = value.round(2).to_f
 
+  # The loan and fixed cost numbers match the dummy assumptions in db/seeds.rb.
+  def build_results(**overrides)
+    described_class.new(borrow: 40_000, savings_percent: 15, loan_rate: 0.0652, loan_years: 10,
+      fixed_costs: {food: 600, utilities: 200, transport: 300, fun: 400}, **overrides)
+  end
+
   describe "nurse in Chicago (gross 97,550, rent 1,581, Illinois 4.95%)" do
-    subject(:results) { described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581) }
+    subject(:results) { build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581) }
 
     it "shows the salary on paper" do
       expect(results.annual_salary).to eq 97_550
@@ -35,20 +41,62 @@ RSpec.describe SimulatorResults do
   end
 
   it "builds the salary breakdown from the same numbers" do
-    breakdown = described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581).breakdown
+    breakdown = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581).breakdown
 
     expect(breakdown.parts.map(&:key)).to eq %i[federal_tax payroll_tax state_tax rent left_after_rent]
     expect(breakdown.parts.sum(&:amount)).to eq 97_550
   end
 
   it "has no salary breakdown when something is unknown" do
-    expect(described_class.new(gross: nil, state_rate: 0.0495, monthly_rent: 1_581).breakdown.parts).to be_nil
-    expect(described_class.new(gross: 97_550, state_rate: nil, monthly_rent: 1_581).breakdown.parts).to be_nil
-    expect(described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: nil).breakdown.parts).to be_nil
+    expect(build_results(gross: nil, state_rate: 0.0495, monthly_rent: 1_581).breakdown.parts).to be_nil
+    expect(build_results(gross: 97_550, state_rate: nil, monthly_rent: 1_581).breakdown.parts).to be_nil
+    expect(build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: nil).breakdown.parts).to be_nil
+  end
+
+  describe "monthly loan payment and budget (nurse in Chicago, $40,000 loan)" do
+    subject(:results) { build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581) }
+
+    it "figures the loan payment" do
+      expect(cents(results.monthly_loan_payment)).to eq 454.60
+    end
+
+    it "builds the monthly budget from take-home, rent, loan and fixed costs" do
+      budget = results.budget
+
+      expect(cents(budget.total_expenses)).to eq 3_535.60
+      expect(cents(budget.monthly_savings)).to eq 907.85
+      expect(cents(budget.money_left)).to eq 1_608.86
+    end
+
+    it "has no loan payment when nothing is borrowed" do
+      results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, borrow: 0)
+
+      expect(results.monthly_loan_payment).to eq 0
+      expect(cents(results.budget.money_left)).to eq 2_063.46
+    end
+
+    it "has no budget when a loan assumption is missing but money is borrowed" do
+      results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, loan_rate: nil)
+
+      expect(results.monthly_loan_payment).to be_nil
+      expect(results.budget.lines).to be_nil
+    end
+
+    it "has no budget when a fixed cost is missing" do
+      results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581,
+        fixed_costs: {food: nil, utilities: 200, transport: 300, fun: 400})
+
+      expect(results.budget.lines).to be_nil
+    end
+
+    it "has no budget without take-home pay" do
+      expect(build_results(gross: nil, state_rate: 0.0495, monthly_rent: 1_581).budget.lines).to be_nil
+      expect(build_results(gross: 97_550, state_rate: nil, monthly_rent: 1_581).budget.lines).to be_nil
+    end
   end
 
   it "gives zeros for gross 0 (and no rent label)" do
-    results = described_class.new(gross: 0, state_rate: 0.0495, monthly_rent: 1_581)
+    results = build_results(gross: 0, state_rate: 0.0495, monthly_rent: 1_581)
 
     expect([results.annual_salary, results.monthly_salary, results.annual_take_home, results.monthly_take_home,
       results.average_federal_rate, results.top_bracket_rate]).to all(eq 0)
@@ -57,7 +105,7 @@ RSpec.describe SimulatorResults do
   end
 
   it "gives nil for everything when gross is unknown" do
-    results = described_class.new(gross: nil, state_rate: 0.0495, monthly_rent: 1_581)
+    results = build_results(gross: nil, state_rate: 0.0495, monthly_rent: 1_581)
 
     expect([results.annual_salary, results.monthly_salary, results.annual_take_home, results.average_federal_rate,
       results.top_bracket_rate, results.rent_share, results.rent_label, results.left_after_rent,
@@ -66,7 +114,7 @@ RSpec.describe SimulatorResults do
   end
 
   it "has no take-home or left after rent when the state rate is unknown" do
-    results = described_class.new(gross: 97_550, state_rate: nil, monthly_rent: 1_581)
+    results = build_results(gross: 97_550, state_rate: nil, monthly_rent: 1_581)
 
     expect([results.annual_take_home, results.monthly_take_home, results.left_after_rent,
       results.monthly_left_after_rent]).to all(be_nil)
@@ -76,7 +124,7 @@ RSpec.describe SimulatorResults do
   end
 
   it "has no rent numbers or left after rent when rent is unknown" do
-    results = described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: nil)
+    results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: nil)
 
     expect([results.annual_rent, results.rent_share, results.rent_label, results.left_after_rent,
       results.monthly_left_after_rent]).to all(be_nil)
@@ -84,7 +132,7 @@ RSpec.describe SimulatorResults do
   end
 
   it "does not raise on something that is not a number" do
-    results = described_class.new(gross: "abc", state_rate: "x", monthly_rent: "y")
+    results = build_results(gross: "abc", state_rate: "x", monthly_rent: "y")
 
     expect(results.annual_salary).to be_nil
     expect(results.left_after_rent).to be_nil

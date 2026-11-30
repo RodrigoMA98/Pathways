@@ -2,15 +2,21 @@
 # It puts the tax and rent services together and adds two simple pieces:
 # monthly pay (a twelfth of the year) and what is left after rent.
 #
-# Takes plain numbers: yearly gross pay, state tax rate (0.0495 is 4.95%) and
-# one bedroom rent per month. Amounts are exact (BigDecimal, not rounded);
+# Takes plain numbers: yearly gross pay, state tax rate (0.0495 is 4.95%),
+# one bedroom rent per month, amount borrowed, savings in percent (15 is 15%),
+# loan rate and years, and the four monthly fixed costs (food, utilities,
+# transport, fun). Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
 class SimulatorResults
-  def initialize(gross:, state_rate:, monthly_rent:)
+  def initialize(gross:, state_rate:, monthly_rent:, borrow:, savings_percent:, loan_rate:, loan_years:, fixed_costs:)
     parsed = BigDecimal(gross.to_s, exception: false)
     @gross = parsed && [parsed, 0].max
     @state_rate = state_rate
     @monthly_rent = monthly_rent
+    @loan = StudentLoan.new(borrow, loan_rate, loan_years)
+    @fixed_costs = fixed_costs
+    percent = BigDecimal(savings_percent.to_s, exception: false)
+    @savings_rate = percent && percent / 100 # 15 (percent) becomes 0.15
     @take_home = TakeHome.new(@gross, state_rate)
     @federal = FederalTax.new(@gross)
     @rent = RentAffordability.new(@gross, monthly_rent)
@@ -83,5 +89,24 @@ class SimulatorResults
   # Where each dollar of salary goes (the stacked bar).
   def breakdown
     @breakdown ||= SalaryBreakdown.new(gross: @gross, state_rate: @state_rate, monthly_rent: @monthly_rent)
+  end
+
+  # What you pay on the student loan each month.
+  def monthly_loan_payment
+    @loan.monthly_payment
+  end
+
+  # One month of money: lines, savings, and money left.
+  def budget
+    @budget ||= MonthlyBudget.new(
+      take_home: monthly_take_home,
+      rent: @monthly_rent,
+      loan_payment: monthly_loan_payment,
+      savings_rate: @savings_rate,
+      food: @fixed_costs[:food],
+      utilities: @fixed_costs[:utilities],
+      transport: @fixed_costs[:transport],
+      fun: @fixed_costs[:fun]
+    )
   end
 end

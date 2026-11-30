@@ -68,6 +68,32 @@ RSpec.describe SimulatorChoices do
     expect(choices.monthly_rent).to be_nil
   end
 
+  it "reads the loan terms and fixed costs from the assumptions table" do
+    choices = described_class.new({})
+
+    expect(choices.loan_rate).to eq BigDecimal("0.0652")
+    expect(choices.loan_years).to eq 10
+    expect(choices.fixed_costs).to eq(food: 600, utilities: 200, transport: 300, fun: 400)
+  end
+
+  it "uses changed assumptions, nothing is hard-coded" do
+    Assumption.find_by!(key: "food").update!(value: 750)
+    Assumption.find_by!(key: "loan_rate").update!(value: 0.05)
+
+    choices = described_class.new({})
+
+    expect(choices.fixed_costs[:food]).to eq 750
+    expect(choices.loan_rate).to eq BigDecimal("0.05")
+  end
+
+  it "has nil for assumptions that are missing" do
+    Assumption.delete_all
+    choices = described_class.new({})
+
+    expect([choices.loan_rate, choices.loan_years]).to all(be_nil)
+    expect(choices.fixed_costs.values).to all(be_nil)
+  end
+
   it "does not crash with an empty database" do
     [WageEstimate, Career, City, EducationLevel].each(&:delete_all)
     choices = described_class.new({})

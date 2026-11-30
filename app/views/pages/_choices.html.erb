@@ -44,7 +44,7 @@
             id: "borrow", class: range_classes, aria: {describedby: "borrow-help"},
             data: {format: "money", choices_target: "borrow"} %>
       <div class="flex justify-between text-[0.8rem] text-muted"><span>$0</span><span>$100,000</span></div>
-      <p class="mt-1.5 text-[0.85rem] text-muted" id="borrow-help">Paid back over 10 years (sample).</p>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="borrow-help"><%= loan_terms_text(choices.loan_rate, choices.loan_years) %></p>
     </div>
 
     <div class="mt-5" data-field>

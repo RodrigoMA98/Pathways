@@ -36,6 +36,21 @@ RSpec.describe "Simulator", type: :request do
       .to eq("min" => "1", "max" => "6", "step" => "1", "value" => "3")
   end
 
+  it "shows the real loan rate and years from assumptions under the borrow slider" do
+    get root_path
+
+    expect(doc.at_css("#borrow-help").text).to eq "Paid back over 10 years at 6.52% (sample)."
+  end
+
+  it "changes the loan help line when the assumptions change" do
+    Assumption.find_by!(key: "loan_years").update!(value: 15)
+    Assumption.find_by!(key: "loan_rate").update!(value: 0.05)
+
+    get root_path
+
+    expect(doc.at_css("#borrow-help").text).to eq "Paid back over 15 years at 5.00% (sample)."
+  end
+
   it "puts each education level's typical borrow amount on its option" do
     get root_path
 
@@ -83,6 +98,74 @@ RSpec.describe "Simulator", type: :request do
       expect(results_text).to include("$4,471")
     end
 
+    describe "monthly budget" do
+      let(:rows) do
+        doc.css("turbo-frame#results [aria-labelledby='budget-heading'] tbody tr").map { |row| row.text.squish }
+      end
+
+      it "lists each line with its monthly dollars and share of take-home" do
+        get root_path
+
+        expect(rows).to eq [
+          "Take-home pay $6,052 100%", "Rent -$1,581 26%", "Student loan payment -$455 8%",
+          "Food -$600 10%", "Utilities -$200 3%", "Transportation -$300 5%", "Fun -$400 7%",
+          "Savings -$908 15%", "Money left On track $1,609 27%"
+        ]
+        expect(results_text).not_to include("Your spending and savings are more than your take-home pay.")
+      end
+
+      it "uses real table headers" do
+        get root_path
+
+        headers = doc.css("turbo-frame#results [aria-labelledby='budget-heading'] thead th[scope='col']").map(&:text)
+        expect(headers).to eq ["Item", "Per month", "Share of take-home"]
+      end
+
+      it "has no loan payment when nothing is borrowed" do
+        get root_path, params: {borrow: 0}
+
+        expect(rows).to include("Student loan payment $0 0%")
+        expect(rows.last).to eq "Money left On track $2,063 34%"
+      end
+
+      it "follows the savings slider and the assumptions table" do
+        Assumption.find_by!(key: "food").update!(value: 1_000)
+
+        get root_path, params: {savings: 30}
+
+        expect(rows).to include("Food -$1,000 17%")
+        expect(rows).to include("Savings -$1,816 30%")
+      end
+
+      it "warns when spending and savings are more than take-home pay" do
+        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+
+        get root_path
+
+        expect(rows.last).to start_with("Money left Over budget -$")
+        expect(results_text).to include("Your spending and savings are more than your take-home pay.")
+      end
+
+      it "shows Data coming soon when a fixed cost is missing" do
+        Assumption.find_by!(key: "food").delete
+
+        get root_path
+
+        budget = doc.at_css("turbo-frame#results [aria-labelledby='budget-heading']")
+        expect(budget.text.squish).to include("Data coming soon")
+        expect(budget.css("table")).to be_empty
+      end
+
+      it "shows Data coming soon when the loan rate is missing" do
+        Assumption.find_by!(key: "loan_rate").delete
+
+        get root_path
+
+        expect(doc.at_css("turbo-frame#results [aria-labelledby='budget-heading']").text).to include("Data coming soon")
+        expect(doc.at_css("#borrow-help").text).to eq "Loan terms: Data coming soon"
+      end
+    end
+
     describe "salary bar" do
       let(:bar) { doc.at_css("turbo-frame#results [role='img']") }
 
@@ -119,6 +202,12 @@ RSpec.describe "Simulator", type: :request do
           "Federal tax $12,631 13%", "Payroll tax $7,463 8%", "State tax $4,829 5%",
           "Rent $18,972 19%", "Left after rent $53,656 55%"
         ]
+      end
+
+      it "says percentages are rounded" do
+        get root_path
+
+        expect(results_text).to include("Percentages are rounded.")
       end
 
       it "has a text summary" do
