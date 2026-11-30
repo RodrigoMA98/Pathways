@@ -18,11 +18,11 @@ gem "cssbundling-rails"
 
 gem "jbuilder"
 
-gem "tzinfo-data", platforms: %i[ windows jruby ]
+gem "tzinfo-data", platforms: %i[windows jruby]
 
+gem "solid_cable"
 gem "solid_cache"
 gem "solid_queue"
-gem "solid_cable"
 
 gem "bootsnap", require: false
 
@@ -31,8 +31,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 group :development, :test do
-
-  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
 
   gem "bundler-audit", require: false
 
@@ -40,22 +39,21 @@ group :development, :test do
 end
 
 group :development do
-
   gem "web-console"
 end
 
 group :development, :test do
-  gem "pry"
   gem "amazing_print"
+  gem "bullet"
   gem "dotenv"
-  gem "rspec-rails", "~> 7.1"
   gem "factory_bot_rails"
-  gem "shoulda-matchers", "~> 6.0"
   gem "faker"
+  gem "herb", require: false
+  gem "pry"
+  gem "rspec-rails", "~> 7.1"
+  gem "shoulda-matchers", "~> 6.0"
   gem "standard", require: false
   gem "standard-rails", require: false
-  gem "herb", require: false
-  gem "bullet"
 end
 
 group :development do
