@@ -10,9 +10,57 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_163617) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_165318) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "assumptions", force: :cascade do |t|
+    t.string "key", null: false
+    t.decimal "value", precision: 12, scale: 4
+    t.decimal "min", precision: 12, scale: 4
+    t.decimal "max", precision: 12, scale: 4
+    t.string "source", null: false
+    t.date "as_of", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_assumptions_on_key", unique: true
+  end
+
+  create_table "careers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "category"
+    t.text "plain_description"
+    t.integer "p10"
+    t.integer "median"
+    t.integer "p90"
+    t.string "source", null: false
+    t.date "as_of", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_careers_on_name", unique: true
+  end
+
+  create_table "cities", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "state", null: false
+    t.integer "rent_1br_monthly"
+    t.decimal "state_income_tax_rate", precision: 6, scale: 4
+    t.string "source", null: false
+    t.date "as_of", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_cities_on_name", unique: true
+  end
+
+  create_table "education_levels", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "typical_borrow"
+    t.string "source", null: false
+    t.date "as_of", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_education_levels_on_name", unique: true
+  end
 
   create_table "solid_cable_messages", force: :cascade do |t|
     t.binary "channel", null: false
@@ -184,6 +232,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_163617) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "wage_estimates", force: :cascade do |t|
+    t.bigint "career_id", null: false
+    t.bigint "city_id"
+    t.integer "annual_median"
+    t.string "source", null: false
+    t.date "as_of", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["career_id", "city_id"], name: "index_wage_estimates_on_career_id_and_city_id", unique: true
+    t.index ["career_id"], name: "index_wage_estimates_on_career_id"
+    t.index ["city_id"], name: "index_wage_estimates_on_city_id"
+  end
+
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -192,4 +253,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_163617) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "wage_estimates", "careers"
+  add_foreign_key "wage_estimates", "cities"
 end
