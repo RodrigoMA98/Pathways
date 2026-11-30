@@ -1,0 +1,15 @@
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="left-after-rent-heading">
+  <h2 class="text-xl font-extrabold tracking-tight" id="left-after-rent-heading">Left after rent</h2>
+  <p class="mt-1 text-[0.95rem] text-muted">Take-home pay minus rent. This is before food and other costs.</p>
+
+  <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div>
+      <dt class="text-[0.95rem] text-muted">Each year</dt>
+      <dd class="text-[1.6rem] font-extrabold tabular-nums"><%= money_or_soon(results.left_after_rent) %></dd>
+    </div>
+    <div>
+      <dt class="text-[0.95rem] text-muted">Each month</dt>
+      <dd class="text-[1.6rem] font-extrabold tabular-nums"><%= money_or_soon(results.monthly_left_after_rent) %></dd>
+    </div>
+  </dl>
+</section>

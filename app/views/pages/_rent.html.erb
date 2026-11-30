@@ -1,0 +1,17 @@
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-label="Rent check">
+  <div class="flex flex-wrap items-center gap-4">
+    <% if results.rent_label %>
+      <div class="inline-flex items-center gap-3 rounded-full border-[3px] border-charcoal py-3.5 pr-6 pl-4 text-[1.35rem] font-extrabold <%= rent_badge_classes(results.rent_label) %>">
+        <span class="grid size-[34px] place-items-center rounded-full text-[1.1rem] <%= rent_icon_classes(results.rent_label) %>" aria-hidden="true"><%= rent_icon_symbol(results.rent_icon) %></span>
+        <span><%= results.rent_label %></span>
+      </div>
+      <p class="max-w-[320px] text-[0.95rem] text-muted">
+        Rent is <strong><%= money_or_soon(results.monthly_rent) %></strong> a month. That takes
+        <strong><%= percent_or_soon(results.rent_share, 1) %></strong> of your salary.
+        A common rule: keep rent at or under 30%.
+      </p>
+    <% else %>
+      <p class="text-[1.1rem] font-bold">Rent check: Data coming soon</p>
+    <% end %>
+  </div>
+</section>

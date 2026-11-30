@@ -4,6 +4,11 @@ class PagesController < ApplicationController
     @careers = Career.order(:name)
     @cities = City.order(:name)
     @education_levels = EducationLevel.order(:typical_borrow, :id)
+    @results = SimulatorResults.new(
+      gross: @choices.annual_salary,
+      state_rate: @choices.city&.state_income_tax_rate,
+      monthly_rent: @choices.monthly_rent
+    )
   end
 
   def compare

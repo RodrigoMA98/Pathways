@@ -10,7 +10,7 @@ RSpec.describe "Simulator", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(doc.at_css("#results-heading").text).to eq "Registered Nurse in Chicago, IL"
-    expect(response.body).to include("$97,550", "$1,581", "$40,000")
+    expect(response.body).to include("$97,550")
     expect(doc.at_css("#career option[selected]").text).to eq "Registered Nurse"
     expect(doc.at_css("#city option[selected]").text).to eq "Chicago, IL"
     expect(doc.at_css("#education option[selected]").text).to eq "Bachelor's degree"
@@ -63,22 +63,81 @@ RSpec.describe "Simulator", type: :request do
     expect(doc.at_css("#months")["value"]).to eq "6"
   end
 
-  it "shows Data coming soon for unknown values" do
-    WageEstimate.update_all(annual_median: nil)
-    City.update_all(rent_1br_monthly: nil)
+  describe "results cards" do
+    def results_text
+      doc.at_css("turbo-frame#results").text.squish
+    end
 
-    get root_path
+    it "shows the nurse in Chicago numbers" do
+      get root_path
 
-    expect(doc.css("#results-heading ~ dl dd").map(&:text)).to eq ["Data coming soon", "Data coming soon", "$40,000"]
-  end
+      expect(results_text).to include("Monthly take-home")
+      expect(results_text).to include("$6,052")
+      expect(results_text).to include("Salary: $97,550 a year")
+      expect(results_text).to include("On paper, that salary looks like $8,129 a month. After taxes you take home $6,052.")
+      expect(results_text).to include("Affordable")
+      expect(results_text).to include("Rent is $1,581 a month. That takes 19.4% of your salary.")
+      expect(results_text).to include("12.9%")
+      expect(results_text).to include("22%")
+      expect(results_text).to include("$53,656")
+      expect(results_text).to include("$4,471")
+    end
 
-  it "does not crash with an empty database" do
-    [WageEstimate, Career, City, EducationLevel, Assumption].each(&:delete_all)
+    it "shows the rent label as text with an icon" do
+      get root_path
 
-    get root_path
+      badge = doc.at_css("turbo-frame#results [aria-label='Rent check'] div.rounded-full")
+      expect(badge.text.squish).to eq "\u2713 Affordable"
+      expect(badge.at_css("[aria-hidden='true']")).to be_present
+    end
 
-    expect(response).to have_http_status(:ok)
-    expect(doc.at_css("#results-heading").text).to eq "Pick a career and a city"
-    expect(doc.css("#results-heading ~ dl dd").map(&:text)).to eq ["Data coming soon", "Data coming soon", "$0"]
+    it "labels a high rent as Severely burdened" do
+      City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+
+      get root_path
+
+      expect(results_text).to include("Severely burdened")
+    end
+
+    it "shows Data coming soon for unknown values" do
+      WageEstimate.update_all(annual_median: nil)
+
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(results_text).to include("Data coming soon")
+      expect(results_text).not_to match(/NaN|Infinity/)
+      expect(results_text).not_to include("$0 ")
+    end
+
+    it "shows what it can when only rent is unknown" do
+      City.update_all(rent_1br_monthly: nil)
+
+      get root_path
+
+      expect(results_text).to include("$6,052")
+      expect(results_text).to include("Rent check: Data coming soon")
+      expect(results_text).to include("Data coming soon") # left after rent
+    end
+
+    it "shows what it can when only the state tax rate is unknown" do
+      City.update_all(state_income_tax_rate: nil)
+
+      get root_path
+
+      expect(results_text).to include("Salary: $97,550 a year")
+      expect(results_text).to include("Take-home pay: Data coming soon")
+      expect(results_text).to include("22%")
+    end
+
+    it "does not crash with an empty database" do
+      [WageEstimate, Career, City, EducationLevel, Assumption].each(&:delete_all)
+
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(doc.at_css("#results-heading").text).to eq "Pick a career and a city"
+      expect(results_text).to include("Data coming soon")
+    end
   end
 end

@@ -1,0 +1,12 @@
+<section class="grid gap-5 sm:grid-cols-2" aria-label="Tax stats">
+  <div class="rounded-3xl border border-line bg-paper px-6 py-5">
+    <div class="text-[0.95rem] font-bold">Average federal tax rate</div>
+    <div class="mt-0.5 text-[2.4rem] font-extrabold tracking-tight text-burgundy tabular-nums"><%= percent_or_soon(results.average_federal_rate, 1) %></div>
+    <div class="text-[0.85rem] text-muted">Federal tax divided by salary</div>
+  </div>
+  <div class="rounded-3xl border border-line bg-paper px-6 py-5">
+    <div class="text-[0.95rem] font-bold">Top tax bracket</div>
+    <div class="mt-0.5 text-[2.4rem] font-extrabold tracking-tight text-burgundy tabular-nums"><%= percent_or_soon(results.top_bracket_rate) %></div>
+    <div class="text-[0.85rem] text-muted">Rate on your last dollars earned</div>
+  </div>
+</section>
