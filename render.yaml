@@ -5,7 +5,6 @@ services:
   runtime: ruby
   plan: free
   buildCommand: "./bin/render-build.sh"
-  preDeployCommand: bundle exec rake db:migrate
   startCommand: bundle exec puma -C config/puma.rb
   healthCheckPath: "/up"
   envVars:
@@ -17,5 +16,3 @@ services:
     value: '0'
   - key: NODE_ENV
     value: production
-  - key: SOLID_QUEUE_IN_PUMA
-    value: 'true'
