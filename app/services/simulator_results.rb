@@ -4,17 +4,18 @@
 #
 # Takes plain numbers: yearly gross pay, state tax rate (0.0495 is 4.95%),
 # one bedroom rent per month, amount borrowed, savings in percent (15 is 15%),
-# loan rate and years, and the four monthly fixed costs (food, utilities,
-# transport, fun). Amounts are exact (BigDecimal, not rounded);
+# loan rate and years, the four monthly fixed costs (food, utilities,
+# transport, fun), and months of safety net wanted. Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
 class SimulatorResults
-  def initialize(gross:, state_rate:, monthly_rent:, borrow:, savings_percent:, loan_rate:, loan_years:, fixed_costs:)
+  def initialize(gross:, state_rate:, monthly_rent:, borrow:, savings_percent:, loan_rate:, loan_years:, fixed_costs:, safety_net_months:)
     parsed = BigDecimal(gross.to_s, exception: false)
     @gross = parsed && [parsed, 0].max
     @state_rate = state_rate
     @monthly_rent = monthly_rent
     @loan = StudentLoan.new(borrow, loan_rate, loan_years)
     @fixed_costs = fixed_costs
+    @safety_net_months = safety_net_months
     percent = BigDecimal(savings_percent.to_s, exception: false)
     @savings_rate = percent && percent / 100 # 15 (percent) becomes 0.15
     @take_home = TakeHome.new(@gross, state_rate)
@@ -107,6 +108,15 @@ class SimulatorResults
       utilities: @fixed_costs[:utilities],
       transport: @fixed_costs[:transport],
       fun: @fixed_costs[:fun]
+    )
+  end
+
+  # The safety net, using the budget's expenses and savings as they are.
+  def safety_net
+    @safety_net ||= EmergencyFund.new(
+      monthly_expenses: budget.total_expenses,
+      monthly_savings: budget.monthly_savings,
+      months: @safety_net_months
     )
   end
 end

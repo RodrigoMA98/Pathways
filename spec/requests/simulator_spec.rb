@@ -98,6 +98,73 @@ RSpec.describe "Simulator", type: :request do
       expect(results_text).to include("$4,471")
     end
 
+    describe "safety net" do
+      let(:card) { doc.at_css("turbo-frame#results [aria-labelledby='safety-net-heading']") }
+      let(:card_text) { card.text.squish }
+      let(:dots) { card.css("#safety-net-dots span") }
+
+      it "shows the nurse's safety net with the default $40,000 loan" do
+        get root_path
+
+        expect(card_text).to include("About 12 months to save 3 months of expenses.")
+        expect(card_text).to include("Goal: $10,607 saved. You save $908 a month.")
+        expect(dots.size).to eq 12
+        expect(card_text).to include("Each dot is one month of saving: about 12 months in all.")
+        expect(card_text).not_to include("Heads up")
+      end
+
+      it "hides the dots from screen readers" do
+        get root_path
+
+        expect(card.at_css("#safety-net-dots")["aria-hidden"]).to eq "true"
+      end
+
+      it "shows about 10 months with no loan" do
+        get root_path, params: {borrow: 0}
+
+        expect(card_text).to include("About 10 months to save 3 months of expenses.")
+        expect(card_text).to include("Goal: $9,243 saved.")
+        expect(dots.size).to eq 10
+      end
+
+      it "follows the safety net months slider" do
+        get root_path, params: {months: 1}
+        expect(card_text).to include("About 4 months to save 1 month of expenses.")
+      end
+
+      it "handles 6 months" do
+        get root_path, params: {months: 6}
+
+        expect(card_text).to include("About 23 months to save 6 months of expenses.")
+        expect(dots.size).to eq 23
+      end
+
+      it "says the safety net never gets built when savings is 0" do
+        get root_path, params: {savings: 0}
+
+        expect(card_text).to include("You are not saving anything right now, so the safety net never gets built.")
+        expect(card_text).not_to match(/NaN|Infinity/)
+        expect(dots).to be_empty
+      end
+
+      it "adds a note when the plan is over budget" do
+        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+
+        get root_path
+
+        expect(card_text).to include("this plan may not be realistic as set")
+      end
+
+      it "shows Data coming soon when something is unknown" do
+        Assumption.find_by!(key: "food").delete
+
+        get root_path
+
+        expect(card_text).to include("Data coming soon")
+        expect(dots).to be_empty
+      end
+    end
+
     describe "monthly budget" do
       let(:rows) do
         doc.css("turbo-frame#results [aria-labelledby='budget-heading'] tbody tr").map { |row| row.text.squish }

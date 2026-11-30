@@ -1,0 +1,28 @@
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="safety-net-heading">
+  <h2 class="text-xl font-extrabold tracking-tight" id="safety-net-heading">Safety net</h2>
+
+  <% if fund.target.nil? %>
+    <p class="mt-3 text-[1.1rem] font-bold">Data coming soon</p>
+  <% elsif fund.not_saving? %>
+    <p class="mt-2.5 text-[1.9rem] leading-tight font-extrabold tracking-tight" aria-live="polite">You are not saving anything right now, so the safety net never gets built.</p>
+    <p class="mt-2 text-muted">Goal: <%= money_or_soon(fund.target) %> saved. Try moving the savings rate above 0%.</p>
+  <% else %>
+    <p class="mt-2.5 text-[1.9rem] leading-tight font-extrabold tracking-tight [&_em]:text-burgundy [&_em]:not-italic" aria-live="polite">
+      <%= build_time_phrase(fund.months_to_build) %> to save <%= months_wanted_text(fund.months) %> of expenses.
+    </p>
+    <p class="mt-2 text-muted">Goal: <%= money_or_soon(fund.target) %> saved. You save <%= money_or_soon(budget.monthly_savings) %> a month.</p>
+
+    <div class="mt-4 flex flex-wrap gap-1.5" id="safety-net-dots" aria-hidden="true">
+      <% safety_net_dot_count(fund.months_to_build).times do %>
+        <span class="size-[22px] rounded-full border-2 border-charcoal bg-burgundy"></span>
+      <% end %>
+    </div>
+    <p class="mt-1.5 text-[0.85rem] text-muted"><%= safety_net_dots_label(fund.months_to_build) %></p>
+  <% end %>
+
+  <% if budget.over_budget? %>
+    <p class="mt-4 rounded-2xl border-2 border-burgundy-dark bg-burgundy px-4 py-3.5 font-bold text-cream" role="status">
+      <span aria-hidden="true">&#9888;</span> Heads up: your spending and savings are more than your take-home pay, so this plan may not be realistic as set.
+    </p>
+  <% end %>
+</section>

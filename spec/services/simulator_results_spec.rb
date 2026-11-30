@@ -6,7 +6,8 @@ RSpec.describe SimulatorResults do
   # The loan and fixed cost numbers match the dummy assumptions in db/seeds.rb.
   def build_results(**overrides)
     described_class.new(borrow: 40_000, savings_percent: 15, loan_rate: 0.0652, loan_years: 10,
-      fixed_costs: {food: 600, utilities: 200, transport: 300, fun: 400}, **overrides)
+      fixed_costs: {food: 600, utilities: 200, transport: 300, fun: 400},
+      safety_net_months: 3, **overrides)
   end
 
   describe "nurse in Chicago (gross 97,550, rent 1,581, Illinois 4.95%)" do

@@ -91,4 +91,36 @@ module ApplicationHelper
     "Paid back over #{pluralize(number_with_precision(years, precision: 1, strip_insignificant_zeros: true), "year")} " \
       "at #{percent_or_soon(rate, 2)} (sample)."
   end
+
+  MAX_SAFETY_NET_DOTS = 36
+
+  # "About <em>10 months</em>", or "<em>Less than 1 month</em>" when it takes
+  # under a month. Months are rounded to the nearest whole month.
+  def build_time_phrase(months_to_build)
+    if months_to_build < 1
+      content_tag(:em, "Less than 1 month")
+    else
+      safe_join(["About ", content_tag(:em, pluralize(months_to_build.round, "month"))])
+    end
+  end
+
+  # "3 months" or "1 month" (the months of expenses wanted).
+  def months_wanted_text(months)
+    pluralize(months.to_i, "month")
+  end
+
+  # One dot per month to build (at least 1, at most 36).
+  def safety_net_dot_count(months_to_build)
+    months_to_build.round.clamp(1, MAX_SAFETY_NET_DOTS)
+  end
+
+  # Text that carries the same information as the dots.
+  def safety_net_dots_label(months_to_build)
+    return "One dot stands for less than 1 month of saving." if months_to_build < 1
+
+    rounded = months_to_build.round
+    label = "Each dot is one month of saving: about #{pluralize(rounded, "month")} in all."
+    label += " The first #{MAX_SAFETY_NET_DOTS} dots are shown." if rounded > MAX_SAFETY_NET_DOTS
+    label
+  end
 end

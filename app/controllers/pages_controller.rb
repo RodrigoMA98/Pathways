@@ -12,7 +12,8 @@ class PagesController < ApplicationController
       savings_percent: @choices.savings,
       loan_rate: @choices.loan_rate,
       loan_years: @choices.loan_years,
-      fixed_costs: @choices.fixed_costs
+      fixed_costs: @choices.fixed_costs,
+      safety_net_months: @choices.months
     )
   end
 
