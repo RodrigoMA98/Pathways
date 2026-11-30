@@ -1,0 +1,21 @@
+---
+services:
+- type: web
+  name: pathways-web
+  runtime: ruby
+  plan: free
+  buildCommand: "./bin/render-build.sh"
+  preDeployCommand: bundle exec rake db:migrate
+  startCommand: bundle exec puma -C config/puma.rb
+  healthCheckPath: "/up"
+  envVars:
+  - key: DATABASE_URL
+    sync: false
+  - key: RAILS_MASTER_KEY
+    sync: false
+  - key: WEB_CONCURRENCY
+    value: '0'
+  - key: NODE_ENV
+    value: production
+  - key: SOLID_QUEUE_IN_PUMA
+    value: 'true'
