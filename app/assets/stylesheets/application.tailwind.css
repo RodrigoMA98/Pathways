@@ -36,3 +36,47 @@
     border-radius: 8px;
   }
 }
+
+/* Stacked bar parts. Each has its own fill or pattern, so color is never the
+   only signal. Copied from the mockup (docs/design/pathways.html). */
+@layer components {
+  .seg-federal-tax {
+    background-color: var(--color-burgundy-dark);
+    color: var(--color-cream);
+  }
+
+  .seg-payroll-tax {
+    background-color: var(--color-burgundy);
+    background-image: repeating-linear-gradient(135deg, rgb(247 241 227 / 0.28) 0 5px, transparent 5px 11px);
+    color: var(--color-cream);
+  }
+
+  .seg-state-tax {
+    background-color: var(--color-burgundy-mid);
+    background-image: radial-gradient(rgb(247 241 227 / 0.55) 1.6px, transparent 1.8px);
+    background-size: 9px 9px;
+    color: var(--color-cream);
+  }
+
+  .seg-rent {
+    background-color: var(--color-gold);
+    color: var(--color-charcoal);
+  }
+
+  .seg-left-after-rent {
+    background-color: var(--color-charcoal);
+    color: var(--color-cream);
+  }
+
+  .seg-label {
+    border-radius: 8px;
+    background-color: rgb(42 37 35 / 0.55);
+    color: var(--color-cream);
+    padding: 2px 8px;
+  }
+
+  .seg-rent .seg-label {
+    background-color: rgb(255 252 245 / 0.7);
+    color: var(--color-charcoal);
+  }
+}

@@ -42,4 +42,35 @@ module ApplicationHelper
   def rent_icon_classes(label)
     (label == "Severely burdened") ? "bg-cream text-burgundy" : "bg-charcoal text-cream"
   end
+
+  BAR_LABEL_MIN_SHARE = BigDecimal("0.07") # a segment must be at least 7% wide to hold a label
+
+  # Inline width for a bar segment, like "width: 12.95%".
+  def bar_segment_style(part)
+    "width: #{number_with_precision(part.bar_share * 100, precision: 2)}%"
+  end
+
+  # CSS class with the fill or pattern for a part, like "seg-federal-tax".
+  def bar_segment_class(part)
+    "seg-#{part.key.to_s.dasherize}"
+  end
+
+  # Show a percent inside a segment only when it is wide enough, and only when
+  # the bar is drawn to scale (not when rent is more than take-home pay).
+  def bar_label?(breakdown, part)
+    !breakdown.rent_exceeds_take_home? && part.bar_share >= BAR_LABEL_MIN_SHARE
+  end
+
+  # Spoken description of the bar for screen readers.
+  def breakdown_aria_label(parts)
+    "Bar showing one year of salary split into: " +
+      parts.map { |part| "#{part.name} #{money_or_soon(part.amount)}" }.join(", ")
+  end
+
+  # "Out of every $100 you earn, about $13 goes to federal tax, ..."
+  def breakdown_summary(dollars)
+    "Out of every $100 you earn, about $#{dollars[:federal_tax]} goes to federal tax, " \
+      "$#{dollars[:payroll_tax]} to payroll tax, $#{dollars[:state_tax]} to state tax, " \
+      "and $#{dollars[:rent]} to rent. That leaves about $#{dollars[:left_after_rent]}."
+  end
 end

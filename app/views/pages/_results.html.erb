@@ -1,6 +1,7 @@
 <%# The results cards. All numbers come from SimulatorResults. No math here. %>
 <div class="grid gap-5">
   <%= render "hero", choices: choices, results: results %>
+  <%= render "salary_bar", breakdown: results.breakdown %>
   <%= render "rent", choices: choices, results: results %>
   <%= render "tax_stats", results: results %>
   <%= render "left_after_rent", results: results %>

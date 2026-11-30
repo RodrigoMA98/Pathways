@@ -34,6 +34,19 @@ RSpec.describe SimulatorResults do
     end
   end
 
+  it "builds the salary breakdown from the same numbers" do
+    breakdown = described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581).breakdown
+
+    expect(breakdown.parts.map(&:key)).to eq %i[federal_tax payroll_tax state_tax rent left_after_rent]
+    expect(breakdown.parts.sum(&:amount)).to eq 97_550
+  end
+
+  it "has no salary breakdown when something is unknown" do
+    expect(described_class.new(gross: nil, state_rate: 0.0495, monthly_rent: 1_581).breakdown.parts).to be_nil
+    expect(described_class.new(gross: 97_550, state_rate: nil, monthly_rent: 1_581).breakdown.parts).to be_nil
+    expect(described_class.new(gross: 97_550, state_rate: 0.0495, monthly_rent: nil).breakdown.parts).to be_nil
+  end
+
   it "gives zeros for gross 0 (and no rent label)" do
     results = described_class.new(gross: 0, state_rate: 0.0495, monthly_rent: 1_581)
 

@@ -83,6 +83,74 @@ RSpec.describe "Simulator", type: :request do
       expect(results_text).to include("$4,471")
     end
 
+    describe "salary bar" do
+      let(:bar) { doc.at_css("turbo-frame#results [role='img']") }
+
+      it "describes the bar for screen readers" do
+        get root_path
+
+        expect(bar["aria-label"]).to eq "Bar showing one year of salary split into: Federal tax $12,631, " \
+          "Payroll tax $7,463, State tax $4,829, Rent $18,972, Left after rent $53,656"
+      end
+
+      it "draws five segments whose widths come from the service" do
+        get root_path
+
+        widths = bar.css("div").pluck("style")
+        expect(widths.size).to eq 5
+        expect(widths.first).to eq "width: 12.95%"
+        expect(widths.last).to eq "width: 55.00%"
+      end
+
+      it "labels wide segments with a percent and gives each its own pattern class" do
+        get root_path
+
+        labels = bar.css(".seg-label").map { |label| label.text.strip }
+        expect(labels).to eq ["13%", "8%", "19%", "55%"] # state tax (5%) is too narrow for a label
+        expect(bar.css("div").map { |segment| segment["class"][/seg-[a-z-]+/] })
+          .to eq %w[seg-federal-tax seg-payroll-tax seg-state-tax seg-rent seg-left-after-rent]
+      end
+
+      it "has a legend with each part's name, dollars and percent" do
+        get root_path
+
+        legend = doc.css("turbo-frame#results ul li").map { |item| item.text.squish }
+        expect(legend).to eq [
+          "Federal tax $12,631 13%", "Payroll tax $7,463 8%", "State tax $4,829 5%",
+          "Rent $18,972 19%", "Left after rent $53,656 55%"
+        ]
+      end
+
+      it "has a text summary" do
+        get root_path
+
+        expect(results_text).to include("Out of every $100 you earn, about $13 goes to federal tax, " \
+          "$8 to payroll tax, $5 to state tax, and $19 to rent. That leaves about $55.")
+      end
+
+      it "warns when rent is more than take-home pay and draws left after rent with 0 width" do
+        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 7_000)
+
+        get root_path
+
+        expect(results_text).to include("Your rent is more than your take-home pay.")
+        expect(results_text).not_to include("Out of every $100")
+        expect(bar.css("div").last["style"]).to eq "width: 0.00%"
+        expect(bar.css(".seg-label")).to be_empty
+        expect(results_text).to match(/Left after rent -\$/)
+      end
+
+      it "shows Data coming soon when something is unknown" do
+        City.update_all(rent_1br_monthly: nil)
+
+        get root_path
+
+        expect(doc.at_css("turbo-frame#results [aria-labelledby='breakdown-heading']").text.squish)
+          .to include("Data coming soon")
+        expect(bar).to be_nil
+      end
+    end
+
     it "shows the rent label as text with an icon" do
       get root_path
 

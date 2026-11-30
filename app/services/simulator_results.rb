@@ -9,6 +9,8 @@ class SimulatorResults
   def initialize(gross:, state_rate:, monthly_rent:)
     parsed = BigDecimal(gross.to_s, exception: false)
     @gross = parsed && [parsed, 0].max
+    @state_rate = state_rate
+    @monthly_rent = monthly_rent
     @take_home = TakeHome.new(@gross, state_rate)
     @federal = FederalTax.new(@gross)
     @rent = RentAffordability.new(@gross, monthly_rent)
@@ -76,5 +78,10 @@ class SimulatorResults
     return if left_after_rent.nil?
 
     left_after_rent / 12
+  end
+
+  # Where each dollar of salary goes (the stacked bar).
+  def breakdown
+    @breakdown ||= SalaryBreakdown.new(gross: @gross, state_rate: @state_rate, monthly_rent: @monthly_rent)
   end
 end

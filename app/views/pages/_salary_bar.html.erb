@@ -1,0 +1,42 @@
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="breakdown-heading">
+  <h2 class="text-xl font-extrabold tracking-tight" id="breakdown-heading">Where each dollar of your salary goes</h2>
+  <p class="mt-1 text-[0.95rem] text-muted">The full bar is one year of salary.</p>
+
+  <% parts = breakdown.parts %>
+  <% if parts.nil? %>
+    <p class="mt-4 text-[1.1rem] font-bold">Data coming soon</p>
+  <% else %>
+    <div class="mt-5 flex h-[76px] overflow-hidden rounded-[20px] border-[3px] border-charcoal bg-charcoal" role="img" aria-label="<%= breakdown_aria_label(parts) %>">
+      <% parts.each_with_index do |part, index| %>
+        <div class="flex min-w-0 items-center justify-center text-[1.05rem] font-extrabold <%= bar_segment_class(part) %> <%= "border-l-[3px] border-paper" if index.positive? && part.bar_share.positive? %>" style="<%= bar_segment_style(part) %>">
+          <% if bar_label?(breakdown, part) %>
+            <span class="seg-label tabular-nums"><%= percent_or_soon(part.share) %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <ul class="mt-5 grid list-none grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-4 gap-y-3.5 p-0">
+      <% parts.each do |part| %>
+        <li class="grid grid-cols-[22px_1fr] items-start gap-x-2.5">
+          <span class="mt-[3px] size-[22px] rounded-md border-2 border-charcoal <%= bar_segment_class(part) %>" aria-hidden="true"></span>
+          <div>
+            <div class="text-[0.95rem] font-bold"><%= part.name %></div>
+            <div>
+              <span class="text-[1.25rem] font-extrabold tabular-nums"><%= money_or_soon(part.amount) %></span>
+              <span class="ml-1 text-[0.85rem] font-semibold text-muted tabular-nums"><%= percent_or_soon(part.share) %></span>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if breakdown.rent_exceeds_take_home? %>
+      <p class="mt-5 rounded-2xl border-2 border-burgundy-dark bg-burgundy px-4 py-3.5 text-[1.1rem] font-bold text-cream" role="status">
+        <span aria-hidden="true">&#9888;</span> Your rent is more than your take-home pay.
+      </p>
+    <% else %>
+      <p class="mt-5 rounded-2xl bg-cream px-4 py-3.5 text-[1.1rem]" aria-live="polite"><%= breakdown_summary(breakdown.dollars_per_100) %></p>
+    <% end %>
+  <% end %>
+</section>
