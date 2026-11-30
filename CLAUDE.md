@@ -47,26 +47,52 @@ Dummy data rules:
 - Every seeded row has `source` set to `"DUMMY"` and `as_of` set to today.
 - If a page uses any dummy row, show a visible banner: "Sample data. Not real numbers yet."
 - Unknown values are `nil`. The UI shows "Data coming soon". Never show NaN, never crash, never guess a number.
-- Seed only: 3 careers, 3 cities, 2 education pathways per career, and the assumptions below.
+- Seed only what is listed in this section: 4 careers, 4 cities, the local wages, 5 education levels, and the assumptions.
 - Seeds live in `db/seeds.rb` and must be safe to run twice (use `find_or_create_by`).
 
-Dummy careers: Registered Nurse, Electrician, Software Developer.
-Dummy cities: Chicago IL, Atlanta GA, Austin TX.
+Dummy data comes from the UI mockup (`docs/design/pathways.html`, see "UI reference"). Use these exact values:
+
+| Career | Chicago | Austin | Atlanta | Denver |
+|---|---|---|---|---|
+| Registered Nurse | 97,550 | 89,000 | 84,000 | 95,000 |
+| Electrician | 78,000 | 62,000 | 60,000 | 66,000 |
+| Software Developer | 125,000 | 128,000 | 120,000 | 130,000 |
+| High School Teacher | 72,000 | 60,000 | 62,000 | 63,000 |
+
+| City | Rent (1 bedroom, per month) | State income tax rate |
+|---|---|---|
+| Chicago, IL | 1,581 | 0.0495 |
+| Austin, TX | 1,650 | 0 |
+| Atlanta, GA | 1,600 | 0.05 |
+| Denver, CO | 1,800 | 0.044 |
+
+| Education level | Typical amount borrowed |
+|---|---|
+| High school diploma | 0 |
+| Trade school or certificate | 10,000 |
+| Associate degree | 20,000 |
+| Bachelor's degree | 40,000 |
+| Master's degree | 70,000 |
+
+All of the numbers above are fake. They are placeholders until real data replaces them.
 
 ## Data model (keep it this small for now)
 
 | Table | Columns |
 |---|---|
-| `careers` | name, category, plain_description, p10, median, p90 (national annual wages), source, as_of |
+| `careers` | name, category, plain_description, national p10, national median, national p90 (all may be nil for now), source, as_of |
 | `cities` | name, state, rent_1br_monthly, state_income_tax_rate, source, as_of |
-| `education_pathways` | career_id, name, credential, typical_years, total_cost, source, as_of |
+| `wage_estimates` | career_id, city_id (nil means national), annual_median, source, as_of |
+| `education_levels` | name, typical_borrow, source, as_of |
 | `assumptions` | key, value, min, max, source, as_of |
 
 Do **not** create `users`, `scenarios`, or saved profiles. The student's choices live in the URL params only.
 
-Added later, only when I ask: a table for local metro wages (career + city), housing metrics for rent vs buy.
+`wage_estimates` holds the salary for each career in each city, because the city comparison needs different pay per city. In dummy data every career has one row per city (from the table above). Real BLS metro data replaces those rows later (step 11). `education_levels` is a simple global list for now. Linking real pathways to specific careers comes later with real data.
 
-Starting `assumptions`: savings_rate 0.15 (min 0.05, max 0.30), safety_net_months 3 (min 3, max 6), loan_rate 0.0652, loan_years 10.
+Added later, only when I ask: housing metrics for rent vs buy.
+
+Starting `assumptions`: savings_rate 0.15 (min 0.05, max 0.30), safety_net_months 3 (min 1, max 6), loan_rate 0.0652, loan_years 10, food 600, utilities 200, transport 300, fun 400 (the last four are monthly dollars, the same in every city for now).
 
 ## Where the math lives
 
@@ -102,10 +128,18 @@ State: flat rate from the `cities` table times gross. Label it a simplified esti
 Rent: annual = 12 x monthly. Left after rent = take-home - annual rent.
 Rent share = annual rent / gross. Label: Affordable (30% or less), Cost-burdened (over 30% up to 50%), Severely burdened (over 50%).
 Also show average federal rate (federal tax / gross) and the marginal bracket.
+(The mockup uses different rent labels and cutoffs. Ignore those. Use the labels above, with the mockup's check, "!" and "x" icons next to the text.)
 
 Student loan: M = L x r x (1+r)^n / ((1+r)^n - 1), where L = amount borrowed, r = monthly rate (annual rate / 12), n = number of monthly payments. If the rate is 0, M = L / n.
 
-Safety net: monthly savings = savings_rate x gross / 12. Monthly spending = monthly take-home - monthly savings (include the loan payment in spending). Target = months x monthly spending. Time to build = target / monthly savings. Warn if monthly savings is more than money left after rent.
+Monthly budget (this matches the mockup):
+- Monthly savings = savings_rate x monthly take-home.
+- Monthly expenses = rent + loan payment + food + utilities + transport + fun.
+- Money left = monthly take-home - monthly expenses - monthly savings. If it is negative, show a clear warning ("Your spending and savings are more than your take-home pay").
+- Safety net target = safety_net_months x monthly expenses.
+- Time to build = target / monthly savings, in months (show "never" if savings is 0).
+
+Amount borrowed comes from the Education dropdown (typical amount) and the borrow slider can change it. Loan payment uses the loan formula above.
 
 Rent vs buy (last): yearly user cost = P x [ B x r_b + (1 - B) x r_s + property_tax + maintenance + insurance - price_growth + T/N ]. Build only when I ask.
 
@@ -120,7 +154,9 @@ Rent vs buy (last): yearly user cost = P x [ B x r_b + (1 - B) x r_s + property_
 4. **Additional Medicare:** the 0.9% applies only above 200,000.
 5. **Rent boundaries:** exactly 30% is Affordable. Exactly 50% is Cost-burdened.
 6. **Loan:** 0% interest, 12,000 over 10 years is 100 per month. 30,000 at 6.52% over 10 years is about 340.95 per month.
-7. **Safety net (nurse, 15%, 3 months):** monthly savings about 1,219, monthly spending about 4,833, about 11.9 months to build.
+7. **Budget and safety net (nurse in Chicago, 15% savings, 3 months, rates from assumptions):**
+   - With no loan: monthly savings 907.85, expenses 3,081, target 9,243, about 10.2 months to build, money left about 2,063.
+   - With a $40,000 loan: loan payment about 454.60, expenses about 3,535.60, target about 10,607, about 11.7 months to build, money left about 1,609.
 
 If code gives a different answer, find out why. Do not force the numbers to match.
 
@@ -130,7 +166,7 @@ Do these in order, one per request. Stop after each.
 
 1. [ ] **Orient.** Read the repo (Gemfile, README, config, `spec/`, `app/javascript`, `db/`). Confirm the stack above, which CSS framework is used, integer ids or UUIDs, and whether any unwanted gems (Ahoy, Blazer, Skylight, Rollbar) are present. Check that `bin/dev` and `bundle exec rspec` run. Change nothing.
 2. [ ] **Schema and dummy seeds.** Migrations, models, validations, seeds. Show me `schema.rb`.
-3. [ ] **Skeleton pages.** Layout, nav, home page with career and city dropdowns, and a results page that just prints the dummy numbers. No tax yet.
+3. [ ] **Skeleton pages.** Layout, colors, nav, and the page structure from the UI reference, with real controls (career, city, education) wired to the dummy data. Show the dummy salary and rent, but no tax math yet.
 4. [ ] **Tax math.** `FederalTax`, `PayrollTax`, `StateTax`, `TakeHome` with tests. All test values above pass.
 5. [ ] **Connect math to results.** Show take-home (annual and monthly), rent, left after rent, affordability label.
 6. [ ] **Budget picture.** One simple stacked bar (plain HTML and CSS) of where gross pay goes, plus a text summary of the same numbers.
@@ -141,6 +177,16 @@ Do these in order, one per request. Stop after each.
 11. [ ] **Local metro wages.** New table and a "local vs national" label.
 12. [ ] **Rent vs buy** (optional, last).
 13. [ ] **Polish.** Burgundy and cream colors, keyboard access, labels, a limitations footer, README.
+
+## UI reference
+
+`docs/design/pathways.html` is a working visual mockup (one file, with its own CSS and JavaScript). Use it as a **visual reference only**:
+
+- Rebuild the look and layout in ERB views and Tailwind. Do not use React. Do not copy the file into `app/` or `public/`.
+- Copy the colors and fonts from the `:root` block at the top into the Tailwind theme (burgundy, cream, gold, charcoal).
+- Match these parts: the header with two tabs (Simulator, Compare cities), the "Sample data" banner, the controls card on the left, the burgundy hero card with the big monthly take-home number, the stacked bar with a legend and a text summary, the rent badge, the two tax stats, the monthly budget table, the safety net card, and the comparison table with a difference column.
+- **Do not port the JavaScript math.** All finance math stays in Ruby services (see "Where the math lives"). The only JavaScript allowed is a small Stimulus controller that submits the form when a control changes, plus the "What's this?" pop-overs.
+- The mockup simplifies some math (flat 7.65% payroll tax, different rent labels, a 6.5% loan rate). Where the mockup and this file disagree, **this file wins**.
 
 ## Screen rules
 
