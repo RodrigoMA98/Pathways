@@ -1,1 +1,38 @@
 @import "tailwindcss";
+
+/* Colors and font copied from the :root block in docs/design/pathways.html */
+@theme {
+  --color-burgundy: #800000;
+  --color-burgundy-dark: #5c0000;
+  --color-burgundy-mid: #9b3a40;
+  --color-cream: #f7f1e3;
+  --color-cream-deep: #ede3cc;
+  --color-paper: #fffcf5;
+  --color-charcoal: #2a2523;
+  --color-muted: #5a504b;
+  --color-gold: #d9b25f;
+  --color-gold-soft: #f3e4b8;
+  --color-line: #e2d6ba;
+
+  --font-sans: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-charcoal);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Clear keyboard focus ring, same as the mockup */
+  :focus-visible {
+    outline: 3px solid var(--color-charcoal);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}

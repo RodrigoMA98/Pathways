@@ -1,0 +1,23 @@
+<%
+  tab_classes = "rounded-full px-5 py-2.5 font-bold aria-[current=page]:bg-burgundy aria-[current=page]:text-cream"
+%>
+<header class="pt-5 pb-4">
+  <div class="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6">
+    <div class="flex items-center gap-3.5">
+      <svg class="size-11 flex-none" viewBox="0 0 44 44" aria-hidden="true">
+        <rect width="44" height="44" rx="12" fill="#800000"></rect>
+        <path d="M12 34 V24 C12 18 17 16 22 16 C27 16 32 14 32 8" fill="none" stroke="#F7F1E3" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M22 16 C22 21 25 23 32 23" fill="none" stroke="#D9B25F" stroke-width="4" stroke-linecap="round"></path>
+      </svg>
+      <div>
+        <div class="text-[2rem] leading-none font-extrabold tracking-tight text-burgundy">Pathways</div>
+        <p class="mt-1">A salary is not a paycheck.</p>
+      </div>
+    </div>
+
+    <nav class="inline-flex gap-1 rounded-full bg-cream-deep p-1.5" aria-label="Screens">
+      <%= link_to "Simulator", root_path, class: tab_classes, aria: {current: ("page" if current_page?(root_path))} %>
+      <%= link_to "Compare cities", compare_path, class: tab_classes, aria: {current: ("page" if current_page?(compare_path))} %>
+    </nav>
+  </div>
+</header>

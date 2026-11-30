@@ -23,7 +23,20 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-screen font-sans">
+    <%= render "layouts/header" %>
+
+    <% if sample_data? %>
+      <div class="bg-gold px-6 py-2.5 text-center font-bold" role="note">
+        <span aria-hidden="true">&#9888;</span>
+        Sample data. Not real numbers yet.
+      </div>
+    <% end %>
+
+    <main class="mx-auto max-w-[1180px] px-6 py-7">
+      <%= yield %>
+    </main>
+
+    <%= render "layouts/footer" %>
   </body>
 </html>
