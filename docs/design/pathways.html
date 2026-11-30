@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathways: A salary is not a paycheck</title>
+<style>
+  /* ---------- Design tokens (map these to tailwind.config colors) ---------- */
+  :root {
+    --burgundy: #800000;
+    --burgundy-dark: #5C0000;
+    --burgundy-mid: #9B3A40;
+    --cream: #F7F1E3;
+    --cream-deep: #EDE3CC;
+    --paper: #FFFCF5;
+    --charcoal: #2A2523;
+    --muted: #5A504B;
+    --gold: #D9B25F;
+    --gold-soft: #F3E4B8;
+    --line: #E2D6BA;
+    --font: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--charcoal);
+    font-family: var(--font);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button, select, input { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  :focus-visible {
+    outline: 3px solid var(--charcoal);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Header ---------- */
+  .top { padding: 20px 0 16px; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark { width: 44px; height: 44px; flex: none; }
+  .brand-name { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--burgundy); line-height: 1; }
+  .tagline { font-size: 1rem; color: var(--charcoal); margin-top: 4px; }
+
+  .tabs { display: inline-flex; background: var(--cream-deep); border-radius: 999px; padding: 5px; gap: 4px; }
+  .tab {
+    border: 0; background: transparent; cursor: pointer;
+    padding: 10px 22px; border-radius: 999px; font-weight: 700; font-size: 1rem;
+  }
+  .tab[aria-current="page"] { background: var(--burgundy); color: var(--cream); }
+
+  .banner {
+    background: var(--gold); color: var(--charcoal);
+    font-weight: 700; text-align: center; padding: 10px 24px; font-size: 1rem;
+  }
+  .banner span { display: inline-block; margin-right: 8px; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: 290px 1fr; gap: 28px; padding: 28px 0 40px; align-items: start; }
+  .stack { display: grid; gap: 22px; min-width: 0; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 26px 28px; }
+  .card h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+  /* ---------- Controls ---------- */
+  .controls { position: sticky; top: 16px; padding: 24px; }
+  .field { margin-top: 20px; }
+  .field:first-of-type { margin-top: 18px; }
+  .field label, .field .label-row { font-weight: 700; font-size: 1rem; display: block; margin-bottom: 6px; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .label-row output { font-weight: 800; color: var(--burgundy); font-size: 1.1rem; }
+  select {
+    width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--charcoal);
+    background: #fff; cursor: pointer; font-size: 1rem;
+  }
+  input[type="range"] { width: 100%; height: 30px; accent-color: var(--burgundy); cursor: pointer; }
+  .range-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+  .help { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- Hero ---------- */
+  .hero { background: var(--burgundy); color: var(--cream); border-radius: 32px; padding: 34px 36px 30px; border: 0; }
+  .hero-for { color: var(--gold); font-weight: 700; font-size: 1rem; }
+  .hero-label { font-size: 1.25rem; font-weight: 700; margin-top: 16px; display: flex; align-items: center; gap: 8px; }
+  .hero-row { display: flex; align-items: baseline; gap: 14px 32px; flex-wrap: wrap; margin-top: 2px; }
+  .hero-number { font-size: 6.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+  .hero-salary { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .hero-note { margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(247, 241, 227, 0.35); font-size: 1.1rem; }
+  .hero-note strong { color: var(--gold); }
+
+  /* ---------- Stacked bar ---------- */
+  .bar {
+    display: flex; height: 76px; border-radius: 20px; overflow: hidden; margin-top: 20px;
+    border: 3px solid var(--charcoal); background: var(--charcoal);
+  }
+  .seg {
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.05rem; min-width: 0;
+    transition: width 0.35s ease;
+  }
+  .seg + .seg { border-left: 3px solid var(--paper); }
+  .c-fed   { background: var(--burgundy-dark); color: var(--cream); }
+  .c-pay   { background-color: var(--burgundy);
+             background-image: repeating-linear-gradient(135deg, rgba(247,241,227,0.28) 0 5px, transparent 5px 11px);
+             color: var(--cream); }
+  .c-state { background-color: var(--burgundy-mid);
+             background-image: radial-gradient(rgba(247,241,227,0.55) 1.6px, transparent 1.8px);
+             background-size: 9px 9px; color: var(--cream); }
+  .c-rent  { background: var(--gold); color: var(--charcoal); }
+  .c-left  { background: var(--charcoal); color: var(--cream); }
+  .seg span { padding: 2px 8px; border-radius: 8px; background: rgba(42,37,35,0.55); color: var(--cream); }
+  .c-rent span { background: rgba(255,252,245,0.7); color: var(--charcoal); }
+
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 18px; margin-top: 20px; list-style: none; padding: 0; }
+  .legend li { display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; align-items: start; }
+  .swatch { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--charcoal); margin-top: 3px; }
+  .legend .name { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legend .amt { font-size: 1.25rem; font-weight: 800; }
+  .legend .pct { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .summary { margin-top: 20px; font-size: 1.1rem; padding: 16px 18px; background: var(--cream); border-radius: 16px; }
+
+  /* ---------- Rent badge ---------- */
+  .rentrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 14px 24px 14px 16px; border-radius: 999px; font-weight: 800; font-size: 1.35rem;
+    border: 3px solid var(--charcoal);
+  }
+  .badge .ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; background: var(--charcoal); color: var(--cream); }
+  .badge.ok { background: var(--gold-soft); }
+  .badge.warn { background: var(--cream-deep); }
+  .badge.bad { background: var(--burgundy); color: var(--cream); border-color: var(--burgundy-dark); }
+  .badge.bad .ico { background: var(--cream); color: var(--burgundy); }
+  .rentnote { color: var(--muted); font-size: 0.95rem; max-width: 320px; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .stat { padding: 20px 24px; }
+  .stat .k { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+  .stat .v { font-size: 2.4rem; font-weight: 800; color: var(--burgundy); letter-spacing: -0.02em; margin-top: 2px; }
+  .stat .d { font-size: 0.85rem; color: var(--muted); }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  th { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+  td.r, th.r { text-align: right; }
+  tr.total td { border-bottom: 0; background: var(--gold-soft); font-weight: 800; font-size: 1.2rem; }
+  tr.total td:first-child { border-radius: 14px 0 0 14px; }
+  tr.total td:last-child { border-radius: 0 14px 14px 0; }
+  .tag-ok, .tag-over { font-size: 0.85rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--charcoal); margin-left: 8px; background: var(--paper); }
+  .tag-over { background: var(--burgundy); color: var(--cream); border-color: var(--burgundy-dark); }
+
+  /* ---------- Safety net ---------- */
+  .safety-line { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; line-height: 1.25; }
+  .safety-line em { font-style: normal; color: var(--burgundy); }
+  .safety-detail { color: var(--muted); margin-top: 8px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--charcoal); background: var(--paper); }
+  .dot.on { background: var(--burgundy); }
+  .dots-label { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-block; border: 3px solid var(--burgundy); background: var(--burgundy); color: var(--cream);
+    font-weight: 800; border-radius: 999px; padding: 12px 26px; cursor: pointer; font-size: 1.05rem;
+  }
+  .btn.ghost { background: transparent; color: var(--burgundy); }
+  .btn:hover { background: var(--burgundy-dark); color: var(--cream); }
+
+  /* ---------- Info icons ---------- */
+  .info { position: relative; display: inline-block; vertical-align: middle; }
+  .info-btn {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; background: transparent;
+    font-weight: 800; font-size: 0.85rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0;
+    font-family: Georgia, serif; font-style: italic;
+  }
+  .info-btn:hover { background: var(--gold); color: var(--charcoal); border-color: var(--charcoal); }
+  .hero .info-btn:focus-visible { outline-color: var(--gold); }
+  .pop {
+    position: absolute; z-index: 30; top: calc(100% + 10px); left: -8px; width: 280px;
+    background: var(--charcoal); color: var(--cream); padding: 14px 16px; border-radius: 16px;
+    font-size: 0.95rem; font-weight: 500; line-height: 1.4; text-align: left; font-style: normal;
+    border: 2px solid var(--gold);
+  }
+  .pop b { color: var(--gold); display: block; margin-bottom: 4px; }
+
+  /* ---------- Compare ---------- */
+  .cmp-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cmp-table th, .cmp-table td { padding: 16px 14px; font-size: 1.15rem; }
+  .cmp-table thead th { font-size: 1.05rem; color: var(--charcoal); border-bottom: 3px solid var(--charcoal); }
+  .cmp-table td.v { font-weight: 800; font-size: 1.35rem; }
+  .cmp-table td.diff { font-weight: 800; }
+  .cmp-table td.diff small { display: block; font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+  .cmp-table tr.biggest td { background: var(--burgundy); color: var(--cream); border-bottom-color: var(--burgundy-dark); }
+  .cmp-table tr.biggest td small { color: var(--gold-soft); }
+  .cmp-table tr.biggest td:first-child { border-radius: 16px 0 0 16px; }
+  .cmp-table tr.biggest td:last-child { border-radius: 0 16px 16px 0; }
+  .gap-tag { display: inline-block; margin-top: 4px; background: var(--gold); color: var(--charcoal); font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; }
+  .rowlabel small { display: block; font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+  tr.biggest .rowlabel small { color: var(--gold-soft); }
+  .mini-badge { font-size: 0.8rem; font-weight: 800; border: 2px solid currentColor; border-radius: 999px; padding: 1px 9px; margin-left: 6px; white-space: nowrap; }
+  .takeaway { font-size: 1.2rem; padding: 18px 22px; background: var(--gold-soft); border-radius: 18px; margin-top: 18px; border: 2px solid var(--gold); }
+  .takeaway small { display: block; margin-top: 6px; font-size: 0.9rem; color: var(--muted); }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 26px 0 44px; background: var(--cream-deep); }
+  footer h2 { font-size: 1.05rem; font-weight: 800; }
+  footer ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.9rem; color: var(--charcoal); columns: 2; column-gap: 40px; }
+  footer li { margin-bottom: 6px; break-inside: avoid; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .controls { position: static; }
+    .hero-number { font-size: 4.6rem; }
+    .stats, .cmp-controls { grid-template-columns: 1fr; }
+    footer ul { columns: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .seg { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <rect width="44" height="44" rx="12" fill="#800000"/>
+        <path d="M12 34 V24 C12 18 17 16 22 16 C27 16 32 14 32 8" fill="none" stroke="#F7F1E3" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 16 C22 21 25 23 32 23" fill="none" stroke="#D9B25F" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-name">Pathways</div>
+        <p class="tagline">A salary is not a paycheck.</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Screens">
+      <button class="tab" id="tab-sim" type="button" aria-current="page">Simulator</button>
+      <button class="tab" id="tab-cmp" type="button">Compare cities</button>
+    </nav>
+  </div>
+</header>
+
+<div class="banner" role="note"><span aria-hidden="true">&#9888;</span>Sample data. Not real numbers yet.</div>
+
+<!-- ======================= SCREEN 1: SIMULATOR ======================= -->
+<main id="screen-sim" class="wrap">
+  <div class="layout">
+
+    <aside class="card controls" aria-label="Your choices">
+      <h2>Your choices</h2>
+
+      <div class="field">
+        <label for="career">Career</label>
+        <select id="career"></select>
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city"></select>
+      </div>
+      <div class="field">
+        <label for="edu">Education path</label>
+        <select id="edu" aria-describedby="edu-help"></select>
+        <p class="help" id="edu-help">Changing this resets the loan slider to a typical amount.</p>
+      </div>
+      <div class="field">
+        <div class="label-row"><label for="borrow" style="margin:0">Amount I might borrow</label><output id="borrowOut" for="borrow" class="num"></output></div>
+        <input id="borrow" type="range" min="0" max="100000" step="5000" value="40000" aria-describedby="borrow-help">
+        <div class="range-ends"><span>$0</span><span>$100,000</span></div>
+        <p class="help" id="borrow-help">Paid back over 10 years at 6.5% (sample).</p>
+      </div>
+      <div class="field">
+        <div class="label-row"><label for="save" style="margin:0">Savings rate</label><output id="saveOut" for="save" class="num"></output></div>
+        <input id="save" type="range" min="0" max="30" step="5" value="15" aria-describedby="save-help">
+        <div class="range-ends"><span>0%</span><span>30%</span></div>
+        <p class="help" id="save-help">Share of take-home pay you save each month.</p>
+      </div>
+      <div class="field">
+        <div class="label-row"><label for="months" style="margin:0">Safety net months</label><output id="monthsOut" for="months" class="num"></output></div>
+        <input id="months" type="range" min="1" max="6" step="1" value="3" aria-describedby="months-help">
+        <div class="range-ends"><span>1</span><span>6</span></div>
+        <p class="help" id="months-help">How many months of expenses you want saved.</p>
+      </div>
+    </aside>
+
+    <div class="stack">
+
+      <!-- 1. Hero -->
+      <section class="card hero" aria-labelledby="hero-label">
+        <p class="hero-for" id="hero-for"></p>
+        <p class="hero-label"><span id="hero-label">Monthly take-home</span> <span data-info="takehome"></span></p>
+        <div class="hero-row">
+          <div class="hero-number num" id="hero-number" aria-live="polite"></div>
+          <div class="hero-salary"><span id="hero-salary"></span> <span data-info="median"></span></div>
+        </div>
+        <p class="hero-note" id="hero-note"></p>
+      </section>
+
+      <!-- 2. Stacked bar -->
+      <section class="card" aria-labelledby="bar-title">
+        <h2 id="bar-title">Where each dollar of your salary goes</h2>
+        <p class="sub">The full bar is one year of salary.</p>
+        <div class="bar" id="bar" role="img"></div>
+        <ul class="legend" id="legend"></ul>
+        <p class="summary" id="summary" aria-live="polite"></p>
+      </section>
+
+      <!-- 3. Rent badge -->
+      <section class="card" aria-label="Rent check">
+        <div class="rentrow">
+          <div class="badge" id="rent-badge"></div>
+          <p class="rentnote">A common rule: keep rent at or under 30% of salary.</p>
+        </div>
+      </section>
+
+      <!-- 4. Stats -->
+      <section class="stats" aria-label="Tax stats">
+        <div class="card stat">
+          <div class="k">Average federal tax rate <span data-info="federal"></span></div>
+          <div class="v num" id="stat-avg"></div>
+          <div class="d">Federal tax divided by salary</div>
+        </div>
+        <div class="card stat">
+          <div class="k">Top tax bracket</div>
+          <div class="v num" id="stat-top"></div>
+          <div class="d">Rate on your last dollars earned</div>
+        </div>
+      </section>
+
+      <!-- 5. Budget table -->
+      <section class="card" aria-labelledby="budget-title">
+        <h2 id="budget-title">Monthly budget</h2>
+        <p class="sub">Where one month of take-home pay goes.</p>
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col" class="r">Per month</th><th scope="col" class="r">Share of take-home</th></tr></thead>
+          <tbody id="budget"></tbody>
+        </table>
+      </section>
+
+      <!-- 6. Safety net -->
+      <section class="card" aria-labelledby="safety-title">
+        <h2 id="safety-title" style="display:flex;align-items:center;gap:8px">Safety net <span data-info="safety"></span></h2>
+        <p class="safety-line" id="safety-line" aria-live="polite"></p>
+        <p class="safety-detail" id="safety-detail"></p>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <p class="dots-label" id="dots-label"></p>
+        <div style="margin-top:22px"><button type="button" class="btn" id="go-compare">Compare this job in two cities</button></div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<!-- ======================= SCREEN 2: COMPARE ======================= -->
+<main id="screen-cmp" class="wrap" hidden>
+  <div class="layout" style="grid-template-columns:1fr">
+    <div class="stack">
+      <section class="card" aria-labelledby="cmp-title">
+        <h2 id="cmp-title" style="font-size:1.6rem">Same job, two cities</h2>
+        <p class="sub">Your loan, savings and safety net choices carry over from the simulator.</p>
+        <div class="cmp-controls" style="margin-top:18px">
+          <div class="field" style="margin:0"><label for="cmp-career">Career</label><select id="cmp-career"></select></div>
+          <div class="field" style="margin:0"><label for="cmp-a">City A</label><select id="cmp-a"></select></div>
+          <div class="field" style="margin:0"><label for="cmp-b">City B</label><select id="cmp-b"></select></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="City comparison">
+        <table class="cmp-table">
+          <caption class="sub" style="text-align:left;caption-side:top">Every dollar amount is a yearly total unless the row says "a month".</caption>
+          <thead>
+            <tr>
+              <th scope="col">What we compare</th>
+              <th scope="col" id="h-a"></th>
+              <th scope="col" id="h-b"></th>
+              <th scope="col" id="h-d"></th>
+            </tr>
+          </thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+        <div class="takeaway" id="takeaway" aria-live="polite"></div>
+        <div style="margin-top:22px"><button type="button" class="btn ghost" id="go-sim">Back to simulator</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>What this prototype does not show yet</h2>
+    <ul>
+      <li>All salaries and rents are sample numbers, not real data.</li>
+      <li>Taxes use simplified 2026 rules for a single person with the standard deduction.</li>
+      <li>No retirement savings, health insurance, or city taxes are taken out.</li>
+      <li>Rent is a typical one-bedroom apartment. Many people share a place.</li>
+      <li>Student loans are paid over 10 years at 6.5%.</li>
+      <li>Food, utilities, transportation, and fun are the same in every city.</li>
+      <li>Raises, bonuses, and job changes are not included.</li>
+      <li>Pathways is a learning tool, not tax or money advice.</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+/* ---------- Sample data (swap for real data later) ---------- */
+const CAREERS = {
+  rn:   { name: "Registered Nurse",    pay: { chi: 97550,  aus: 89000,  atl: 84000,  den: 95000 } },
+  elec: { name: "Electrician",         pay: { chi: 78000,  aus: 62000,  atl: 60000,  den: 66000 } },
+  dev:  { name: "Software Developer",  pay: { chi: 125000, aus: 128000, atl: 120000, den: 130000 } },
+  tch:  { name: "High School Teacher", pay: { chi: 72000,  aus: 60000,  atl: 62000,  den: 63000 } }
+};
+const CITIES = {
+  chi: { name: "Chicago, IL", short: "Chicago", state: "Illinois", stateRate: 0.0495, rent: 1581 },
+  aus: { name: "Austin, TX",  short: "Austin",  state: "Texas",    stateRate: 0,      rent: 1650 },
+  atl: { name: "Atlanta, GA", short: "Atlanta", state: "Georgia",  stateRate: 0.05,   rent: 1600 },
+  den: { name: "Denver, CO",  short: "Denver",  state: "Colorado", stateRate: 0.044,  rent: 1800 }
+};
+const EDU = {
+  hs:    { name: "High school diploma",         borrow: 0 },
+  trade: { name: "Trade school or certificate", borrow: 10000 },
+  assoc: { name: "Associate degree",            borrow: 20000 },
+  bach:  { name: "Bachelor's degree",           borrow: 40000 },
+  mast:  { name: "Master's degree",             borrow: 70000 }
+};
+const FIXED = { food: 600, utilities: 200, transport: 300, fun: 400 };
+const STD_DEDUCTION = 16100;
+const BRACKETS = [[12400, .10], [50400, .12], [105700, .22], [201775, .24], [256225, .32], [640600, .35], [Infinity, .37]];
+const LOAN_RATE = 0.065, LOAN_YEARS = 10;
+
+const INFO = {
+  takehome: ["Take-home pay", "The money that reaches your bank account after taxes come out. It is also called net pay."],
+  federal:  ["Federal income tax", "Tax paid to the U.S. government. Each step of income gets a higher rate, but only the part inside that step. The average rate is federal tax divided by salary."],
+  payroll:  ["Payroll tax", "Pays for Social Security and Medicare. It is 7.65% of your pay and comes out of every paycheck."],
+  median:   ["Median salary", "Median means the middle. Half of the people in this job earn more, and half earn less."],
+  safety:   ["Safety net", "Money set aside for surprises, like losing a job or a big car repair. Many experts suggest 3 to 6 months of expenses."]
+};
+
+/* ---------- State ---------- */
+const state = { career: "rn", city: "chi", edu: "bach", borrow: 40000, save: 15, months: 3, cmpCareer: "rn", cmpA: "chi", cmpB: "aus" };
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const money = n => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+const pct = (n, d = 0) => (n * 100).toFixed(d) + "%";
+
+function loanPayment(principal) {
+  if (principal <= 0) return 0;
+  const r = LOAN_RATE / 12, n = LOAN_YEARS * 12;
+  return Math.round(principal * r / (1 - Math.pow(1 + r, -n)));
+}
+
+/* One function does all the math for one career + city */
+function calc(careerKey, cityKey) {
+  const city = CITIES[cityKey];
+  const salary = CAREERS[careerKey].pay[cityKey];
+
+  const taxable = Math.max(0, salary - STD_DEDUCTION);
+  let fed = 0, prev = 0, topRate = 0.10;
+  for (const [cap, rate] of BRACKETS) {
+    if (taxable > prev) { fed += (Math.min(taxable, cap) - prev) * rate; topRate = rate; }
+    prev = cap;
+  }
+  const payroll = salary * 0.0765;
+  const stateTax = salary * city.stateRate;
+  const rentYear = city.rent * 12;
+  const taxesRaw = fed + payroll + stateTax;
+
+  const takeHome = Math.round((salary - taxesRaw) / 12);
+  const loan = loanPayment(state.borrow);
+  const savings = Math.round(takeHome * state.save / 100);
+  const expenses = city.rent + loan + FIXED.food + FIXED.utilities + FIXED.transport + FIXED.fun;
+  const target = expenses * state.months;
+
+  return {
+    salary, topRate, rentYear,
+    fed: Math.round(fed), payroll: Math.round(payroll), stateTax: Math.round(stateTax),
+    totalTaxes: Math.round(fed) + Math.round(payroll) + Math.round(stateTax),
+    left: Math.round(salary - taxesRaw - rentYear),
+    takeHome, rentMonth: city.rent, loan, savings, expenses, target,
+    moneyLeft: takeHome - expenses - savings,
+    buildMonths: savings > 0 ? target / savings : Infinity,
+    avgFed: fed / salary,
+    rentShare: rentYear / salary
+  };
+}
+
+function rentStatus(share) {
+  if (share <= 0.30) return { cls: "ok", label: "Affordable", icon: "\u2713" };
+  if (share <= 0.40) return { cls: "warn", label: "Tight", icon: "!" };
+  return { cls: "bad", label: "Too high", icon: "\u2715" };
+}
+
+/* ---------- Info icons ---------- */
+let openPop = null;
+function closePop() { if (openPop) { openPop.btn.setAttribute("aria-expanded", "false"); openPop.pop.hidden = true; openPop = null; } }
+function buildInfo(host, key, i) {
+  const [title, text] = INFO[key];
+  const wrap = document.createElement("span"); wrap.className = "info";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "info-btn"; btn.textContent = "i";
+  btn.setAttribute("aria-label", "What's this? " + title);
+  btn.setAttribute("aria-expanded", "false");
+  const pop = document.createElement("div");
+  pop.className = "pop"; pop.id = "pop-" + key + "-" + i; pop.hidden = true; pop.setAttribute("role", "note");
+  pop.innerHTML = "<b></b><span></span>";
+  pop.firstChild.textContent = title; pop.lastChild.textContent = text;
+  btn.setAttribute("aria-controls", pop.id);
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const wasOpen = openPop && openPop.btn === btn;
+    closePop();
+    if (!wasOpen) { pop.hidden = false; btn.setAttribute("aria-expanded", "true"); openPop = { btn, pop }; }
+  });
+  wrap.append(btn, pop);
+  host.replaceChildren(wrap);
+}
+function initInfo() { document.querySelectorAll("[data-info]").forEach((el, i) => buildInfo(el, el.dataset.info, i)); }
+document.addEventListener("click", closePop);
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const b = openPop && openPop.btn; closePop(); if (b) b.focus(); } });
+
+/* ---------- Render: Screen 1 ---------- */
+function renderSim() {
+  const d = calc(state.career, state.city);
+  const city = CITIES[state.city];
+
+  $("borrowOut").textContent = money(state.borrow);
+  $("saveOut").textContent = state.save + "%";
+  $("monthsOut").textContent = state.months;
+
+  // 1. hero
+  $("hero-for").textContent = CAREERS[state.career].name + " in " + city.name;
+  $("hero-number").textContent = money(d.takeHome);
+  $("hero-salary").textContent = "Salary: " + money(d.salary) + " a year";
+  $("hero-note").innerHTML = "On paper, that salary looks like <strong>" + money(d.salary / 12) + "</strong> a month. After taxes you take home <strong>" + money(d.takeHome) + "</strong>.";
+
+  // 2. bar
+  const parts = [
+    { cls: "c-fed",   name: "Federal tax", val: d.fed, info: "federal" },
+    { cls: "c-pay",   name: "Payroll tax", val: d.payroll, info: "payroll" },
+    { cls: "c-state", name: "State tax",   val: d.stateTax },
+    { cls: "c-rent",  name: "Rent",        val: d.rentYear },
+    { cls: "c-left",  name: "Left after rent", val: d.left }
+  ];
+  const bar = $("bar"); bar.innerHTML = "";
+  parts.forEach(p => {
+    const w = p.val / d.salary * 100;
+    const s = document.createElement("div");
+    s.className = "seg " + p.cls; s.style.width = w + "%";
+    if (w >= 7) s.innerHTML = "<span class='num'>" + Math.round(w) + "%</span>";
+    bar.appendChild(s);
+  });
+  bar.setAttribute("aria-label", "Bar showing one year of salary split into: " +
+    parts.map(p => p.name + " " + money(p.val)).join(", "));
+
+  const legend = $("legend"); legend.innerHTML = "";
+  parts.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = "<span class='swatch seg " + p.cls + "' style='width:22px'></span><div><div class='name'><span>" + p.name + "</span>" +
+      (p.info ? "<span data-info='" + p.info + "'></span>" : "") + "</div><div><span class='amt num'>" + money(p.val) +
+      "</span><span class='pct num'>" + pct(p.val / d.salary) + "</span></div></div>";
+    legend.appendChild(li);
+  });
+  legend.querySelectorAll("[data-info]").forEach((el, i) => buildInfo(el, el.dataset.info, "lg" + i));
+
+  const per = v => Math.round(v / d.salary * 100);
+  const fedP = per(d.fed), payP = per(d.payroll), stP = per(d.stateTax), rentP = per(d.rentYear);
+  const keepP = 100 - fedP - payP - stP - rentP;
+  $("summary").textContent = "Out of every $100 you earn, about $" + fedP + " goes to federal tax, $" + payP +
+    " to payroll tax, $" + stP + " to state tax, and $" + rentP + " to rent. That leaves about $" + keepP + ".";
+
+  // 3. rent badge
+  const rs = rentStatus(d.rentShare);
+  const badge = $("rent-badge");
+  badge.className = "badge " + rs.cls;
+  badge.innerHTML = "<span class='ico' aria-hidden='true'>" + rs.icon + "</span><span>Rent is " + pct(d.rentShare) + " of salary: " + rs.label + "</span>";
+
+  // 4. stats
+  $("stat-avg").textContent = pct(d.avgFed, 1);
+  $("stat-top").textContent = pct(d.topRate);
+
+  // 5. budget
+  const rows = [
+    ["Take-home pay", d.takeHome, true],
+    ["Rent", -d.rentMonth], ["Student loan payment", -d.loan], ["Savings", -d.savings],
+    ["Food", -FIXED.food], ["Utilities", -FIXED.utilities], ["Transportation", -FIXED.transport], ["Fun", -FIXED.fun]
+  ];
+  let html = "";
+  rows.forEach(([name, v, isIn]) => {
+    html += "<tr><td>" + name + "</td><td class='r num'>" + (v < 0 ? "-" : "") + money(v) + "</td><td class='r num'>" +
+      Math.round(Math.abs(v) / d.takeHome * 100) + "%</td></tr>";
+  });
+  const tag = d.moneyLeft >= 0 ? "<span class='tag-ok'>On track</span>" : "<span class='tag-over'>Over budget</span>";
+  html += "<tr class='total'><td>Money left" + tag + "</td><td class='r num'>" + (d.moneyLeft < 0 ? "-" : "") + money(d.moneyLeft) +
+    "</td><td class='r num'>" + Math.round(d.moneyLeft / d.takeHome * 100) + "%</td></tr>";
+  $("budget").innerHTML = html;
+
+  // 6. safety net
+  const mTxt = d.buildMonths === Infinity ? null : Math.max(1, Math.round(d.buildMonths));
+  if (mTxt === null) {
+    $("safety-line").innerHTML = "You need to save something each month to build a safety net.";
+    $("safety-detail").textContent = "Try moving the savings rate above 0%.";
+  } else {
+    $("safety-line").innerHTML = "About <em>" + mTxt + " month" + (mTxt === 1 ? "" : "s") + "</em> to save " + state.months +
+      " month" + (state.months === 1 ? "" : "s") + " of expenses.";
+    $("safety-detail").textContent = "Goal: about " + money(Math.round(d.target / 100) * 100) + " saved. You save " + money(d.savings) +
+      " a month. Your expenses are " + money(d.expenses) + " a month.";
+  }
+  const dots = $("dots"); dots.innerHTML = "";
+  if (mTxt !== null) {
+    const shown = Math.min(mTxt, 36);
+    for (let i = 0; i < shown; i++) { const s = document.createElement("span"); s.className = "dot on"; dots.appendChild(s); }
+    $("dots-label").textContent = "Each dot is one month of saving" + (mTxt > 36 ? " (first 36 shown)" : "") + ".";
+  } else { $("dots-label").textContent = ""; }
+}
+
+/* ---------- Render: Screen 2 ---------- */
+function money2(v) { return money(v); }
+function diffMoney(a, b) {
+  const delta = b - a;
+  if (Math.abs(delta) < 1) return { main: "Same", sub: "" };
+  const rel = Math.abs(delta) / a * 100;
+  return { main: money(delta) + (delta > 0 ? " more" : " less"), sub: Math.round(rel) + "% " + (delta > 0 ? "more" : "less") };
+}
+function diffUnit(a, b, unit) {
+  const delta = Math.round(b) - Math.round(a);
+  if (delta === 0) return { main: "Same", sub: "" };
+  const n = Math.abs(delta);
+  return { main: n + " " + unit + (n === 1 || unit === "points" ? "" : "") + (delta > 0 ? " more" : " less"), sub: "" };
+}
+
+function renderCmp() {
+  const A = calc(state.cmpCareer, state.cmpA), B = calc(state.cmpCareer, state.cmpB);
+  const ca = CITIES[state.cmpA], cb = CITIES[state.cmpB];
+  $("h-a").textContent = ca.name;
+  $("h-b").textContent = cb.name;
+  $("h-d").textContent = "Difference (" + cb.short + " vs " + ca.short + ")";
+
+  const rsA = rentStatus(A.rentShare), rsB = rentStatus(B.rentShare);
+  const buildTxt = d => d.buildMonths === Infinity ? "No savings" : Math.max(1, Math.round(d.buildMonths)) + " months";
+
+  const rows = [
+    { label: "Salary", note: "a year", a: A.salary, b: B.salary, fa: money(A.salary), fb: money(B.salary), diff: diffMoney(A.salary, B.salary) },
+    { label: "Total taxes", note: "a year: federal, payroll, state", a: A.totalTaxes, b: B.totalTaxes, fa: money(A.totalTaxes), fb: money(B.totalTaxes), diff: diffMoney(A.totalTaxes, B.totalTaxes) },
+    { label: "Take-home pay", note: "a month", a: A.takeHome, b: B.takeHome, fa: money(A.takeHome), fb: money(B.takeHome), diff: diffMoney(A.takeHome, B.takeHome) },
+    { label: "Rent", note: "a year", a: A.rentYear, b: B.rentYear, fa: money(A.rentYear), fb: money(B.rentYear), diff: diffMoney(A.rentYear, B.rentYear) },
+    { label: "Left after rent", note: "a year", a: A.left, b: B.left, fa: money(A.left), fb: money(B.left), diff: diffMoney(A.left, B.left) },
+    { label: "Rent share of salary", note: "", a: A.rentShare, b: B.rentShare,
+      fa: pct(A.rentShare) + "<span class='mini-badge'>" + rsA.label + "</span>", fb: pct(B.rentShare) + "<span class='mini-badge'>" + rsB.label + "</span>",
+      diff: diffUnit(A.rentShare * 100, B.rentShare * 100, "points") },
+    { label: "Time to build safety net", note: state.months + " months of expenses", a: A.buildMonths, b: B.buildMonths, fa: buildTxt(A), fb: buildTxt(B),
+      diff: (isFinite(A.buildMonths) && isFinite(B.buildMonths)) ? diffUnit(A.buildMonths, B.buildMonths, "months") : { main: "n/a", sub: "" } }
+  ];
+
+  // biggest difference = largest percent change between the two cities
+  let best = -1, bestVal = -1;
+  rows.forEach((r, i) => {
+    if (!isFinite(r.a) || !isFinite(r.b) || r.a === 0) return;
+    const rel = Math.abs(r.b - r.a) / Math.abs(r.a);
+    if (rel > bestVal) { bestVal = rel; best = i; }
+  });
+
+  let html = "";
+  rows.forEach((r, i) => {
+    const big = i === best && bestVal > 0.005;
+    html += "<tr" + (big ? " class='biggest'" : "") + "><th scope='row' class='rowlabel'>" + r.label +
+      (r.note ? "<small>" + r.note + "</small>" : "") + (big ? "<span class='gap-tag'>Biggest gap</span>" : "") + "</th>" +
+      "<td class='v num'>" + r.fa + "</td><td class='v num'>" + r.fb + "</td>" +
+      "<td class='diff num'>" + r.diff.main + (r.diff.sub ? "<small>" + r.diff.sub + "</small>" : "") + "</td></tr>";
+  });
+  $("cmp-body").innerHTML = html;
+
+  // takeaway
+  const t = $("takeaway");
+  if (best >= 0 && bestVal > 0.005) {
+    const r = rows[best];
+    const d = r.diff.main.toLowerCase();
+    const stateNote = ca.stateRate !== cb.stateRate
+      ? ca.state + (ca.stateRate ? " charges about " + (ca.stateRate * 100).toFixed(1).replace(".0", "") + "% state income tax" : " has no state income tax") + ". " +
+        cb.state + (cb.stateRate ? " charges about " + (cb.stateRate * 100).toFixed(1).replace(".0", "") + "%." : " has none.")
+      : "";
+    t.innerHTML = "<strong>Biggest gap: " + r.label.toLowerCase() + ".</strong> In " + cb.short + " it is " + d + " than in " + ca.short + "." +
+      (stateNote ? "<small>" + stateNote + "</small>" : "");
+  } else {
+    t.textContent = "These two cities look the same for this job.";
+  }
+}
+
+/* ---------- Setup ---------- */
+function fill(sel, obj, current, labelKey = "name") {
+  sel.innerHTML = "";
+  Object.keys(obj).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = obj[k][labelKey]; sel.appendChild(o); });
+  sel.value = current;
+}
+
+function show(screen) {
+  const sim = screen === "sim";
+  $("screen-sim").hidden = !sim; $("screen-cmp").hidden = sim;
+  $("tab-sim").setAttribute("aria-current", sim ? "page" : "false");
+  $("tab-cmp").setAttribute("aria-current", sim ? "false" : "page");
+  closePop();
+  if (!sim) {
+    state.cmpCareer = state.career;
+    state.cmpA = state.city;
+    if (state.cmpB === state.cmpA) state.cmpB = state.cmpA === "aus" ? "chi" : "aus";
+    $("cmp-career").value = state.cmpCareer; $("cmp-a").value = state.cmpA; $("cmp-b").value = state.cmpB;
+    renderCmp();
+  } else { renderSim(); }
+  history.replaceState(null, "", sim ? "#simulator" : "#compare");
+  window.scrollTo(0, 0);
+}
+
+function init() {
+  fill($("career"), CAREERS, state.career);
+  fill($("city"), CITIES, state.city);
+  fill($("edu"), EDU, state.edu);
+  fill($("cmp-career"), CAREERS, state.cmpCareer);
+  fill($("cmp-a"), CITIES, state.cmpA);
+  fill($("cmp-b"), CITIES, state.cmpB);
+
+  $("career").addEventListener("change", e => { state.career = e.target.value; renderSim(); });
+  $("city").addEventListener("change", e => { state.city = e.target.value; renderSim(); });
+  $("edu").addEventListener("change", e => { state.edu = e.target.value; state.borrow = EDU[state.edu].borrow; $("borrow").value = state.borrow; renderSim(); });
+  $("borrow").addEventListener("input", e => { state.borrow = +e.target.value; renderSim(); });
+  $("save").addEventListener("input", e => { state.save = +e.target.value; renderSim(); });
+  $("months").addEventListener("input", e => { state.months = +e.target.value; renderSim(); });
+
+  $("cmp-career").addEventListener("change", e => { state.cmpCareer = e.target.value; renderCmp(); });
+  $("cmp-a").addEventListener("change", e => { state.cmpA = e.target.value; renderCmp(); });
+  $("cmp-b").addEventListener("change", e => { state.cmpB = e.target.value; renderCmp(); });
+
+  $("tab-sim").addEventListener("click", () => show("sim"));
+  $("tab-cmp").addEventListener("click", () => show("cmp"));
+  $("go-compare").addEventListener("click", () => show("cmp"));
+  $("go-sim").addEventListener("click", () => show("sim"));
+
+  initInfo();
+  show(location.hash === "#compare" ? "cmp" : "sim");
+}
+init();
+</script>
+</body>
+</html>
