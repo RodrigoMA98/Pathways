@@ -3,10 +3,10 @@ require "rails_helper"
 RSpec.describe EmergencyFund do
   def cents(value) = value.round(2).to_f
 
-  # Nurse in Chicago: 15% savings of monthly take-home. Expenses from MonthlyBudget.
+  # Pinned nurse (gross 97,550): 15% of salary before taxes saved (1,219.375 a month). Expenses from MonthlyBudget.
   def nurse_budget(loan_payment: 0)
     MonthlyBudget.new(
-      take_home: TakeHome.new(97_550, 0.0495).monthly, rent: 1_581, loan_payment: loan_payment,
+      gross: 97_550, take_home: TakeHome.new(97_550, 0.0495).monthly, rent: 1_581, loan_payment: loan_payment,
       savings_rate: 0.15, food: 600, transport: 300, fun: 400
     )
   end
@@ -22,8 +22,8 @@ RSpec.describe EmergencyFund do
       expect(fund.target).to eq 8_643
     end
 
-    it "takes about 9.5 months to build" do
-      expect(fund.months_to_build.round(1).to_f).to eq 9.5
+    it "takes about 7.1 months to build" do
+      expect(fund.months_to_build.round(1).to_f).to eq 7.1
     end
 
     it "is saving" do
@@ -39,8 +39,8 @@ RSpec.describe EmergencyFund do
       expect(cents(fund.target)).to eq 10_006.80
     end
 
-    it "takes about 11.0 months to build" do
-      expect(fund.months_to_build.round(1).to_f).to eq 11.0
+    it "takes about 8.2 months to build" do
+      expect(fund.months_to_build.round(1).to_f).to eq 8.2
     end
   end
 
@@ -49,14 +49,14 @@ RSpec.describe EmergencyFund do
       fund = fund_for(nurse_budget, 1)
 
       expect(fund.target).to eq 2_881
-      expect(fund.months_to_build.round(1).to_f).to eq 3.2
+      expect(fund.months_to_build.round(1).to_f).to eq 2.4
     end
 
     it "scales the target for 6 months" do
       fund = fund_for(nurse_budget, 6)
 
       expect(fund.target).to eq 17_286
-      expect(fund.months_to_build.round(1).to_f).to eq 19.0
+      expect(fund.months_to_build.round(1).to_f).to eq 14.2
     end
 
     it "takes twice as long for twice the months" do
@@ -125,7 +125,7 @@ RSpec.describe EmergencyFund do
   end
 
   it "has no months to build from an unknown budget" do
-    budget = MonthlyBudget.new(take_home: nil, rent: 1_581, loan_payment: 0, savings_rate: 0.15,
+    budget = MonthlyBudget.new(gross: 97_550, take_home: nil, rent: 1_581, loan_payment: 0, savings_rate: 0.15,
       food: 600, transport: 300, fun: 400)
 
     expect(fund_for(budget).target).to be_nil

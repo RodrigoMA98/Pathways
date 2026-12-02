@@ -70,9 +70,9 @@ RSpec.describe CityComparison do
       expect([rows[:rent_share].a_label, rows[:rent_share].b_label]).to eq %w[Affordable Affordable]
     end
 
-    it "compares time to build the safety net: 11.0 vs 11.4 months" do
-      expect(rows[:time_to_build].a.round(1).to_f).to eq 11.0
-      expect(rows[:time_to_build].b.round(1).to_f).to eq 11.4
+    it "compares time to build the safety net: 8.2 vs 9.2 months" do
+      expect(rows[:time_to_build].a.round(1).to_f).to eq 8.2
+      expect(rows[:time_to_build].b.round(1).to_f).to eq 9.2
       expect(rows[:time_to_build].note).to eq "3 months of expenses"
       expect(rows[:time_to_build].unit).to eq :months
     end
@@ -171,7 +171,7 @@ RSpec.describe CityComparison do
 
       expect(row.a_label).to be_nil
       expect(row.b_label).to eq "No savings"
-      expect(row.a.round(1).to_f).to eq 11.0
+      expect(row.a.round(1).to_f).to eq 8.2
       expect(row.b).to be_nil
       expect(row.status).to eq :not_comparable
     end

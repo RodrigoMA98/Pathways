@@ -112,7 +112,7 @@ Salary bar (yearly dollars): federal tax, payroll tax, state tax, rent and stude
 Student loan: M = L x r x (1+r)^n / ((1+r)^n - 1), where L = amount borrowed, r = monthly rate (annual rate / 12), n = number of monthly payments. If the rate is 0, M = L / n.
 
 Monthly budget (this matches the mockup):
-- Monthly savings = savings_rate x monthly take-home.
+- Monthly savings = savings_rate x yearly gross salary / 12. The savings rate is a share of salary before taxes (the course suggests about 15% for retirement), not of take-home pay.
 - Monthly expenses = rent + loan payment + food + transport + fun. (Rent already includes basic utilities.)
 - Money left = monthly take-home - monthly expenses - monthly savings. If it is negative, show a clear warning ("Your spending and savings are more than your take-home pay").
 - Safety net target = safety_net_months x monthly expenses.
@@ -134,9 +134,9 @@ Rent vs buy (last): yearly user cost = P x [ B x r_b + (1 - B) x r_s + property_
 5. **Rent boundaries:** exactly 30% is Affordable. Exactly 50% is Cost-burdened.
 6. **Loan:** 0% interest, 12,000 over 10 years is 100 per month. 30,000 at 6.52% over 10 years is about 340.95 per month.
 7. **Budget and safety net (nurse in Chicago, 15% savings, 3 months, rates from assumptions):**
-   - With no loan: monthly savings 907.85, expenses 2,881, target 8,643, about 9.5 months to build, money left about 2,263.
-   - With a $40,000 loan: loan payment about 454.60, expenses about 3,335.60, target about 10,007, about 11.0 months to build, money left about 1,809.
-   - Real seeded data, nurse with a $40,000 loan (`spec/requests/real_data_end_to_end_spec.rb`): Chicago take-home 6,212.54 a month, expenses 3,335.60, savings 931.88, money left 1,945.06, 10.74 months to build. Austin take-home 6,474.63, expenses 3,316.60, savings 971.20, money left 2,186.84, 10.24 months.
+   - With no loan: monthly savings 1,219.375 (15% of gross 97,550, divided by 12), expenses 2,881, target 8,643, about 7.1 months to build, money left about 1,951.93.
+   - With a $40,000 loan: loan payment about 454.60, expenses about 3,335.60, target about 10,007, about 8.2 months to build, money left about 1,497.33.
+   - Real seeded data, nurse with a $40,000 loan (`spec/requests/real_data_end_to_end_spec.rb`): Chicago take-home 6,212.54 a month, expenses 3,335.60, savings 1,256.125 (15% of gross 100,490 / 12), money left 1,620.81, 7.97 months to build. Austin take-home 6,474.63, expenses 3,316.60, savings 1,223.625, money left 1,934.41, 8.13 months.
 
 If code gives a different answer, find out why. Do not force the numbers to match.
 

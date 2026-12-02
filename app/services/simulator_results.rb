@@ -3,7 +3,7 @@
 # monthly pay (a twelfth of the year) and what is left after rent.
 #
 # Takes plain numbers: yearly gross pay, state tax rate (0.0495 is 4.95%),
-# one bedroom rent per month, amount borrowed, savings in percent (15 is 15%),
+# one bedroom rent per month, amount borrowed, savings in percent of salary before taxes (15 is 15%),
 # loan rate and years, the three monthly fixed costs (food,
 # transport, fun), and months of safety net wanted. Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
@@ -124,6 +124,7 @@ class SimulatorResults
   # One month of money: lines, savings, and money left.
   def budget
     @budget ||= MonthlyBudget.new(
+      gross: @gross,
       take_home: monthly_take_home,
       rent: @monthly_rent,
       loan_payment: monthly_loan_payment,

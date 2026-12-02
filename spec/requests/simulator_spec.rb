@@ -36,6 +36,14 @@ RSpec.describe "Simulator", type: :request do
       .to eq("min" => "1", "max" => "6", "step" => "1", "value" => "3")
   end
 
+  it "says savings are a share of salary before taxes, with a 0 to 30 slider that starts at 15" do
+    get root_path
+
+    expect(doc.at_css("#savings-help").text).to eq "Share of your salary before taxes that you save. The course suggests about 15% for retirement."
+    slider = doc.at_css("input#savings")
+    expect([slider["min"], slider["max"], slider["value"]]).to eq %w[0 30 15]
+  end
+
   it "shows the real loan rate and years from assumptions under the borrow slider" do
     get root_path
 
@@ -124,10 +132,10 @@ RSpec.describe "Simulator", type: :request do
       it "shows the nurse's safety net with the default $40,000 loan" do
         get root_path
 
-        expect(card_text).to include("About 11 months to save 3 months of expenses.")
-        expect(card_text).to include("Goal: $10,007 saved. You save $908 a month.")
-        expect(dots.size).to eq 11
-        expect(card_text).to include("Each dot is one month of saving: about 11 months in all.")
+        expect(card_text).to include("About 8 months to save 3 months of expenses.")
+        expect(card_text).to include("Goal: $10,007 saved. You save $1,219 a month.")
+        expect(dots.size).to eq 8
+        expect(card_text).to include("Each dot is one month of saving: about 8 months in all.")
         expect(card_text).not_to include("Heads up")
       end
 
@@ -137,24 +145,24 @@ RSpec.describe "Simulator", type: :request do
         expect(card.at_css("#safety-net-dots")["aria-hidden"]).to eq "true"
       end
 
-      it "shows about 10 months with no loan" do
+      it "shows about 7 months with no loan" do
         get root_path, params: {borrow: 0}
 
-        expect(card_text).to include("About 10 months to save 3 months of expenses.")
+        expect(card_text).to include("About 7 months to save 3 months of expenses.")
         expect(card_text).to include("Goal: $8,643 saved.")
-        expect(dots.size).to eq 10
+        expect(dots.size).to eq 7
       end
 
       it "follows the safety net months slider" do
         get root_path, params: {months: 1}
-        expect(card_text).to include("About 4 months to save 1 month of expenses.")
+        expect(card_text).to include("About 3 months to save 1 month of expenses.")
       end
 
       it "handles 6 months" do
         get root_path, params: {months: 6}
 
-        expect(card_text).to include("About 22 months to save 6 months of expenses.")
-        expect(dots.size).to eq 22
+        expect(card_text).to include("About 16 months to save 6 months of expenses.")
+        expect(dots.size).to eq 16
       end
 
       it "says the safety net never gets built when savings is 0" do
@@ -194,7 +202,7 @@ RSpec.describe "Simulator", type: :request do
         expect(rows).to eq [
           "Take-home pay $6,052 100%", "Rent (includes basic utilities) -$1,581 26%", "Student loan payment -$455 8%",
           "Food -$600 10%", "Transportation -$300 5%", "Fun -$400 7%",
-          "Savings -$908 15%", "Money left On track $1,809 30%"
+          "Savings -$1,219 20%", "Money left On track $1,497 25%"
         ]
         expect(results_text).not_to include("Your spending and savings are more than your take-home pay.")
       end
@@ -210,16 +218,16 @@ RSpec.describe "Simulator", type: :request do
         get root_path, params: {borrow: 0}
 
         expect(rows).to include("Student loan payment $0 0%")
-        expect(rows.last).to eq "Money left On track $2,263 37%"
+        expect(rows.last).to eq "Money left On track $1,952 32%"
       end
 
       it "follows the savings slider and the assumptions table" do
         Assumption.find_by!(key: "food").update!(value: 1_000)
 
-        get root_path, params: {savings: 30}
+        get root_path, params: {savings: 20}
 
         expect(rows).to include("Food -$1,000 17%")
-        expect(rows).to include("Savings -$1,816 30%")
+        expect(rows).to include("Savings -$1,626 27%")
       end
 
       it "warns when spending and savings are more than take-home pay" do

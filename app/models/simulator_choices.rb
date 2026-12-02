@@ -7,7 +7,7 @@ class SimulatorChoices
   DEFAULT_EDUCATION = "Bachelor's degree"
 
   BORROW = {min: 0, max: 100_000, step: 5_000}.freeze
-  SAVINGS = {min: 0, max: 30, step: 5, default: 15}.freeze # percent of take-home pay
+  SAVINGS = {min: 0, max: 30, step: 5, default: 15}.freeze # percent of salary before taxes
   MONTHS = {min: 1, max: 6, step: 1, default: 3}.freeze # months of expenses to save
 
   attr_reader :career, :city, :education_level, :borrow, :savings, :months

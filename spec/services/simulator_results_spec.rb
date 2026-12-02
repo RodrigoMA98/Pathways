@@ -89,15 +89,15 @@ RSpec.describe SimulatorResults do
       budget = results.budget
 
       expect(cents(budget.total_expenses)).to eq 3_335.60
-      expect(cents(budget.monthly_savings)).to eq 907.85
-      expect(cents(budget.money_left)).to eq 1_808.86
+      expect(budget.monthly_savings).to eq BigDecimal("1219.375") # 15% of 97,550 / 12
+      expect(cents(budget.money_left)).to eq 1_497.33
     end
 
     it "has no loan payment when nothing is borrowed" do
       results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, borrow: 0)
 
       expect(results.monthly_loan_payment).to eq 0
-      expect(cents(results.budget.money_left)).to eq 2_263.46
+      expect(cents(results.budget.money_left)).to eq 1_951.93
     end
 
     it "has no budget when a loan assumption is missing but money is borrowed" do

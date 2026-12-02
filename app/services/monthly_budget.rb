@@ -1,10 +1,12 @@
 # One month of money: where take-home pay goes, and what is left.
-#   Monthly savings = savings rate x take-home pay.
+#   Monthly savings = savings rate x yearly salary before taxes / 12.
+#   (The course guideline is about 15% of pre-tax income.)
 #   Total expenses  = rent + loan payment + food + transport + fun.
 #   (Rent already includes basic utilities: HUD Fair Market Rent counts them.)
 #   Money left      = take-home pay - total expenses - savings (can be negative).
 #
-# Takes plain monthly numbers, and a savings rate like 0.15 for 15%.
+# Takes plain monthly numbers, the yearly gross salary (before taxes), and a
+# savings rate like 0.15 for 15%.
 # Amounts are exact (BigDecimal, not rounded). If any input is unknown (nil),
 # there are no lines or totals (nil). Shares are nil when take-home pay is 0.
 class MonthlyBudget
@@ -12,7 +14,8 @@ class MonthlyBudget
   # share: amount / take-home pay.
   Line = Data.define(:key, :name, :amount, :share)
 
-  def initialize(take_home:, rent:, loan_payment:, savings_rate:, food:, transport:, fun:)
+  def initialize(gross:, take_home:, rent:, loan_payment:, savings_rate:, food:, transport:, fun:)
+    @gross = parse(gross)
     @take_home = parse(take_home)
     @rent = parse(rent)
     @loan_payment = parse(loan_payment)
@@ -25,7 +28,7 @@ class MonthlyBudget
   def monthly_savings
     return unless available?
 
-    @take_home * @savings_rate
+    @gross * @savings_rate / 12
   end
 
   def total_expenses
@@ -69,7 +72,7 @@ class MonthlyBudget
   end
 
   def available?
-    [@take_home, @rent, @loan_payment, @savings_rate, @food, @transport, @fun].none?(&:nil?)
+    [@gross, @take_home, @rent, @loan_payment, @savings_rate, @food, @transport, @fun].none?(&:nil?)
   end
 
   def line(key, name, amount)

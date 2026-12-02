@@ -86,9 +86,10 @@ RSpec.describe "Real data end to end", type: :request do
 
       expect(results_for(chicago).monthly_take_home.round(2)).to eq 6_212.54
       expect(budget.total_expenses.round(2)).to eq 3_335.60
-      expect(budget.monthly_savings.round(2)).to eq 931.88
-      expect(budget.money_left.round(2)).to eq 1_945.06
-      expect(results_for(chicago).safety_net.months_to_build.round(2)).to eq 10.74
+      # Savings are 15% of the pre-tax salary: 100,490 x 15% / 12 = 1,256.125 (an exact half cent).
+      expect(budget.monthly_savings).to eq BigDecimal("1256.125")
+      expect(budget.money_left.round(2)).to eq 1_620.81
+      expect(results_for(chicago).safety_net.months_to_build.round(2)).to eq 7.97
     end
 
     it "matches the hand-computed numbers for Austin" do
@@ -96,9 +97,9 @@ RSpec.describe "Real data end to end", type: :request do
 
       expect(results_for(austin).monthly_take_home.round(2)).to eq 6_474.63
       expect(budget.total_expenses.round(2)).to eq 3_316.60
-      expect(budget.monthly_savings.round(2)).to eq 971.20
-      expect(budget.money_left.round(2)).to eq 2_186.84
-      expect(results_for(austin).safety_net.months_to_build.round(2)).to eq 10.24
+      expect(budget.monthly_savings).to eq BigDecimal("1223.625") # 97,890 x 15% / 12
+      expect(budget.money_left.round(2)).to eq 1_934.41
+      expect(results_for(austin).safety_net.months_to_build.round(2)).to eq 8.13
     end
 
     it "has no utilities line, and says rent includes basic utilities" do
@@ -162,6 +163,13 @@ RSpec.describe "Real data end to end", type: :request do
       row = comparison.rows.find { |r| r.key == :total_taxes }
       expect(row.difference.round(2)).to eq(-5_745.16)
       expect(row.change.round(3)).to eq(-0.221)
+    end
+
+    it "compares the time to build the safety net: 7.97 vs 8.13 months" do
+      choices = ComparisonChoices.new
+      row = CityComparison.new(choices.choices_a.results, choices.choices_b.results).rows.find { |r| r.key == :time_to_build }
+
+      expect([row.a.round(2).to_f, row.b.round(2).to_f]).to eq [7.97, 8.13]
     end
 
     it "shows the gap on the compare page" do

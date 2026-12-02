@@ -55,7 +55,7 @@
       <%= range_field_tag :savings, choices.savings, min: SimulatorChoices::SAVINGS[:min], max: SimulatorChoices::SAVINGS[:max], step: SimulatorChoices::SAVINGS[:step],
             id: "savings", class: range_classes, aria: {describedby: "savings-help"}, data: {format: "percent"} %>
       <div class="flex justify-between text-[0.8rem] text-muted"><span>0%</span><span>30%</span></div>
-      <p class="mt-1.5 text-[0.85rem] text-muted" id="savings-help">Share of take-home pay you save each month.</p>
+      <p class="mt-1.5 text-[0.85rem] text-muted" id="savings-help">Share of your salary before taxes that you save. The course suggests about 15% for retirement.</p>
     </div>
 
     <div class="mt-5" data-field>
