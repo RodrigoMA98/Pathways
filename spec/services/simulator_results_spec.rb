@@ -44,8 +44,32 @@ RSpec.describe SimulatorResults do
   it "builds the salary breakdown from the same numbers" do
     breakdown = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581).breakdown
 
-    expect(breakdown.parts.map(&:key)).to eq %i[federal_tax payroll_tax state_tax rent left_after_rent]
+    expect(breakdown.parts.map(&:key)).to eq %i[state_tax student_loan payroll_tax federal_tax rent left_after_rent]
     expect(breakdown.parts.sum(&:amount)).to eq 97_550
+  end
+
+  it "uses 12 times the loan payment for the student loan part, and no loan part amount when nothing is borrowed" do
+    with_loan = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581)
+    no_loan = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, borrow: 0)
+
+    expect(with_loan.breakdown.parts.find { |part| part.key == :student_loan }.amount).to eq with_loan.monthly_loan_payment * 12
+    expect(no_loan.breakdown.parts.find { |part| part.key == :student_loan }.amount).to eq 0
+  end
+
+  it "passes the student loan numbers through from StudentLoan" do
+    results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581)
+
+    expect(results.loan_amount).to eq 40_000
+    expect([results.loan_rate, results.loan_years]).to eq [0.0652, 10]
+    expect(cents(results.loan_total_repaid)).to eq 54_551.89
+    expect(cents(results.loan_total_interest)).to eq 14_551.89
+  end
+
+  it "has no loan interest when the loan rate is unknown but money is borrowed" do
+    results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, loan_rate: nil)
+
+    expect([results.loan_total_repaid, results.loan_total_interest]).to all(be_nil)
+    expect(results.breakdown.parts).to be_nil
   end
 
   it "has no salary breakdown when something is unknown" do

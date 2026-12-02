@@ -257,26 +257,25 @@ RSpec.describe "Simulator", type: :request do
       it "describes the bar for screen readers" do
         get root_path
 
-        expect(bar["aria-label"]).to eq "Bar showing one year of salary split into: Federal tax $12,631, " \
-          "Payroll tax $7,463, State tax $4,829, Rent $18,972, Left after rent $53,656"
+        expect(bar["aria-label"]).to eq "Bar showing one year of salary split into: State tax $4,829, " \
+          "Student loan $5,455, Payroll tax $7,463, Federal tax $12,631, Rent $18,972, Left after rent and loan $48,201"
       end
 
-      it "draws five segments whose widths come from the service" do
+      it "draws six segments, smallest to largest, whose widths come from the service" do
         get root_path
 
         widths = bar.css("div").pluck("style")
-        expect(widths.size).to eq 5
-        expect(widths.first).to eq "width: 12.95%"
-        expect(widths.last).to eq "width: 55.00%"
+        expect(widths).to eq ["width: 4.95%", "width: 5.59%", "width: 7.65%", "width: 12.95%", "width: 19.45%", "width: 49.41%"]
       end
 
-      it "labels wide segments with a percent and gives each its own pattern class" do
+      it "labels segments of about 5% or more, with a compact label under 7% wide" do
         get root_path
 
-        labels = bar.css(".seg-label").map { |label| label.text.strip }
-        expect(labels).to eq ["13%", "8%", "19%", "55%"] # state tax (5%) is too narrow for a label
+        labels = bar.css(".seg-label")
+        expect(labels.map { |label| label.text.strip }).to eq ["5%", "6%", "8%", "13%", "19%", "49%"]
+        expect(labels.map { |label| label["class"].include?("seg-label-compact") }).to eq [true, true, false, false, false, false]
         expect(bar.css("div").map { |segment| segment["class"][/seg-[a-z-]+/] })
-          .to eq %w[seg-federal-tax seg-payroll-tax seg-state-tax seg-rent seg-left-after-rent]
+          .to eq %w[seg-state-tax seg-student-loan seg-payroll-tax seg-federal-tax seg-rent seg-left-after-rent]
       end
 
       it "has a legend with each part's name, dollars and percent" do
@@ -284,9 +283,19 @@ RSpec.describe "Simulator", type: :request do
 
         legend = doc.css("turbo-frame#results ul li").map { |item| item.text.squish }
         expect(legend).to eq [
-          "Federal tax $12,631 13%", "Payroll tax $7,463 8%", "State tax $4,829 5%",
-          "Rent $18,972 19%", "Left after rent $53,656 55%"
+          "State tax $4,829 5%", "Student loan $5,455 6%", "Payroll tax $7,463 8%",
+          "Federal tax $12,631 13%", "Rent $18,972 19%", "Left after rent and loan $48,201 49%"
         ]
+      end
+
+      it "keeps a $0 student loan in the legend and bar with 0 width when nothing is borrowed" do
+        get root_path, params: {borrow: 0}
+
+        legend = doc.css("turbo-frame#results ul li").map { |item| item.text.squish }
+        expect(legend.first).to eq "Student loan $0 0%"
+        expect(bar.css("div").first["style"]).to eq "width: 0.00%"
+        expect(bar.css(".seg-label").map { |label| label.text.strip }).not_to include("0%")
+        expect(legend.last).to eq "Left after rent and loan $53,656 55%"
       end
 
       it "says percentages are rounded" do
@@ -299,7 +308,14 @@ RSpec.describe "Simulator", type: :request do
         get root_path
 
         expect(results_text).to include("Out of every $100 you earn, about $13 goes to federal tax, " \
-          "$8 to payroll tax, $5 to state tax, and $19 to rent. That leaves about $55.")
+          "$8 to payroll tax, $5 to state tax, $19 to rent and $6 to your student loan. That leaves about $49.")
+      end
+
+      it "leaves the student loan out of the sentence when nothing is borrowed" do
+        get root_path, params: {borrow: 0}
+
+        expect(results_text).to include("$5 to state tax and $19 to rent. That leaves about $55.")
+        expect(results_text).not_to include("to your student loan")
       end
 
       it "warns when rent is more than take-home pay and draws left after rent with 0 width" do
@@ -307,11 +323,37 @@ RSpec.describe "Simulator", type: :request do
 
         get root_path
 
-        expect(results_text).to include("Your rent is more than your take-home pay.")
+        expect(results_text).to include("Your rent and student loan are more than your take-home pay.")
         expect(results_text).not_to include("Out of every $100")
         expect(bar.css("div").last["style"]).to eq "width: 0.00%"
         expect(bar.css(".seg-label")).to be_empty
-        expect(results_text).to match(/Left after rent -\$/)
+        expect(results_text).to match(/Left after rent and loan -\$/)
+      end
+
+      it "says only rent when rent is more than take-home pay and nothing is borrowed" do
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 7_000)
+
+        get root_path, params: {borrow: 0}
+
+        expect(results_text).to include("Your rent is more than your take-home pay.")
+        expect(results_text).not_to include("Your rent and student loan")
+      end
+
+      it "does not warn when rent fits and nothing is borrowed" do
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 5_500)
+
+        get root_path, params: {borrow: 0}
+
+        expect(results_text).not_to include("Your rent is more than your take-home pay.")
+        expect(results_text).not_to include("Your rent and student loan are more than your take-home pay.")
+      end
+
+      it "warns when only the loan pushes spending over take-home pay" do
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 5_500)
+
+        get root_path, params: {borrow: 100_000}
+
+        expect(results_text).to include("Your rent and student loan are more than your take-home pay.")
       end
 
       it "shows Data coming soon when something is unknown" do
@@ -323,6 +365,47 @@ RSpec.describe "Simulator", type: :request do
           .to include("Data coming soon")
         expect(bar).to be_nil
       end
+    end
+
+    describe "student loan card" do
+      let(:card_text) { doc.at_css("turbo-frame#results [aria-labelledby='student-loan-heading']").text.squish }
+
+      it "shows the amount, rate, years, monthly payment, total repaid and interest" do
+        get root_path
+
+        expect(card_text).to eq "Student loan Borrowing $40,000 at 6.52% over 10 years: $455 a month, " \
+          "$54,552 total repaid, $14,552 of that is interest."
+      end
+
+      it "follows the borrow slider and the loan assumptions" do
+        Assumption.find_by!(key: "loan_years").update!(value: 15)
+
+        get root_path, params: {borrow: 20_000}
+
+        expect(card_text).to include("Borrowing $20,000 at 6.52% over 15 years:")
+      end
+
+      it "says you are not borrowing when the amount is $0" do
+        get root_path, params: {borrow: 0}
+
+        expect(card_text).to eq "Student loan You are not borrowing for school."
+      end
+
+      it "shows Data coming soon when the loan rate is unknown" do
+        Assumption.find_by!(key: "loan_rate").delete
+
+        get root_path
+
+        expect(card_text).to eq "Student loan Data coming soon"
+      end
+    end
+
+    it "says what the left after rent card leaves out" do
+      get root_path
+
+      card = doc.at_css("turbo-frame#results [aria-labelledby='left-after-rent-heading']").text.squish
+      expect(card).to include("Before your loan payment, food and other costs.")
+      expect(card).to include("$53,656")
     end
 
     it "shows the rent label as text with an icon" do

@@ -63,6 +63,12 @@
     color: var(--color-charcoal);
   }
 
+  .seg-student-loan {
+    background-color: var(--color-cream-deep);
+    background-image: repeating-linear-gradient(45deg, rgb(42 37 35 / 0.4) 0 3px, transparent 3px 9px);
+    color: var(--color-charcoal);
+  }
+
   .seg-left-after-rent {
     background-color: var(--color-charcoal);
     color: var(--color-cream);
@@ -75,6 +81,13 @@
     padding: 2px 8px;
   }
 
+  .seg-label-compact {
+    border-radius: 6px;
+    font-size: 0.8rem;
+    padding: 1px 3px;
+  }
+
+  .seg-student-loan .seg-label,
   .seg-rent .seg-label {
     background-color: rgb(255 252 245 / 0.7);
     color: var(--color-charcoal);

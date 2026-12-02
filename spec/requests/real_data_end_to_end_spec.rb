@@ -109,6 +109,50 @@ RSpec.describe "Real data end to end", type: :request do
     end
   end
 
+  describe "salary bar and student loan ($40,000 at 6.52% over 10 years)" do
+    def bar_for(city) = results_for(city).breakdown.parts
+
+    def bar_amounts(city) = bar_for(city).to_h { |part| [part.key, part.amount.round(2).to_f] }
+
+    it "has the loan numbers from StudentLoan" do
+      results = results_for(chicago)
+
+      expect(results.monthly_loan_payment.round(2)).to eq 454.60
+      expect((results.monthly_loan_payment * 12).round(2)).to eq 5_455.19
+      expect(results.loan_total_repaid.round(2)).to eq 54_551.89
+      expect(results.loan_total_interest.round(2)).to eq 14_551.89
+    end
+
+    it "orders the Chicago bar from smallest to largest, with left after rent and loan last" do
+      expect(bar_amounts(chicago)).to eq(
+        state_tax: 4_974.26, student_loan: 5_455.19, payroll_tax: 7_687.49,
+        federal_tax: 13_277.80, rent: 18_972.00, left_after_rent: 50_123.27
+      )
+      expect(bar_for(chicago).map { |part| (part.share * 100).round(1).to_f }).to eq [5.0, 5.4, 7.7, 13.2, 18.9, 49.9]
+    end
+
+    it "keeps the $0 state tax in the Austin bar, first, with 0 width" do
+      expect(bar_amounts(austin)).to eq(
+        state_tax: 0.0, student_loan: 5_455.19, payroll_tax: 7_488.59,
+        federal_tax: 12_705.80, rent: 18_744.00, left_after_rent: 53_496.43
+      )
+      expect(bar_for(austin).first.bar_share).to eq 0
+    end
+
+    it "shows the bar legend and the loan card on the page" do
+      get root_path
+      legend = doc.css("turbo-frame#results ul li").map { |item| item.text.squish }
+      card = doc.at_css("turbo-frame#results [aria-labelledby='student-loan-heading']").text.squish
+
+      expect(legend).to eq [
+        "State tax $4,974 5%", "Student loan $5,455 5%", "Payroll tax $7,687 8%",
+        "Federal tax $13,278 13%", "Rent $18,972 19%", "Left after rent and loan $50,123 50%"
+      ]
+      expect(card).to eq "Student loan Borrowing $40,000 at 6.52% over 10 years: $455 a month, " \
+        "$54,552 total repaid, $14,552 of that is interest."
+    end
+  end
+
   describe "Chicago vs Austin" do
     it "has total taxes as the biggest gap" do
       choices = ComparisonChoices.new

@@ -107,6 +107,8 @@ Rent share = annual rent / gross. Label: Affordable (30% or less), Cost-burdened
 Also show average federal rate (federal tax / gross) and the marginal bracket.
 (The mockup uses different rent labels and cutoffs. Ignore those. Use the labels above, with the mockup's check, "!" and "x" icons next to the text.)
 
+Salary bar (yearly dollars): federal tax, payroll tax, state tax, rent and student loan (12 x the monthly loan payment from `StudentLoan`, not figured again), sorted from smallest to largest, then "Left after rent and loan" always last. Parts worth $0 stay in the legend with zero width. The "Left after rent" card and the compare row stay rent-only (before the loan payment, food and other costs). A segment shows its % label when it reads as 5% or more, with a compact label under 7% wide. `StudentLoan#total_interest` is total repaid minus the amount borrowed, and the Student loan card shows it.
+
 Student loan: M = L x r x (1+r)^n / ((1+r)^n - 1), where L = amount borrowed, r = monthly rate (annual rate / 12), n = number of monthly payments. If the rate is 0, M = L / n.
 
 Monthly budget (this matches the mockup):

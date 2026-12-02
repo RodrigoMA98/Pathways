@@ -8,6 +8,8 @@
 # Borrowing nothing (0 or nil) costs 0. If money is borrowed but the rate or
 # years are unknown (nil), or years is 0 or less, the answer is nil.
 class StudentLoan
+  attr_reader :amount
+
   def initialize(amount, annual_rate, years)
     parsed_amount = BigDecimal(amount.to_s, exception: false)
     @amount = parsed_amount ? [parsed_amount, 0].max : BigDecimal(0)
@@ -37,5 +39,13 @@ class StudentLoan
     return if monthly_payment.nil?
 
     monthly_payment * @months
+  end
+
+  # The part of what you pay back that is interest (total repaid minus the amount borrowed).
+  def total_interest
+    return BigDecimal(0) if @amount.zero?
+    return if total_repaid.nil?
+
+    total_repaid - @amount
   end
 end

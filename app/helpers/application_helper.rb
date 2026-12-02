@@ -46,7 +46,8 @@ module ApplicationHelper
     (label == "Severely burdened") ? "bg-cream text-burgundy" : "bg-charcoal text-cream"
   end
 
-  BAR_LABEL_MIN_SHARE = BigDecimal("0.07") # a segment must be at least 7% wide to hold a label
+  BAR_LABEL_MIN_SHARE = BigDecimal("0.045") # a segment shows a label when it reads as 5% or more
+  BAR_LABEL_COMPACT_BELOW = BigDecimal("0.07") # narrower segments get a smaller label
 
   # Inline width for a bar segment, like "width: 12.95%".
   def bar_segment_style(part)
@@ -59,9 +60,14 @@ module ApplicationHelper
   end
 
   # Show a percent inside a segment only when it is wide enough, and only when
-  # the bar is drawn to scale (not when rent is more than take-home pay).
+  # the bar is drawn to scale (not when spending is more than take-home pay).
   def bar_label?(breakdown, part)
-    !breakdown.rent_exceeds_take_home? && part.bar_share >= BAR_LABEL_MIN_SHARE
+    !breakdown.rent_and_loan_exceed_take_home? && part.bar_share >= BAR_LABEL_MIN_SHARE
+  end
+
+  # Narrow segments get a smaller label with less padding, so "5%" still fits.
+  def bar_label_class(part)
+    (part.bar_share < BAR_LABEL_COMPACT_BELOW) ? "seg-label seg-label-compact" : "seg-label"
   end
 
   # Spoken description of the bar for screen readers.
@@ -70,11 +76,36 @@ module ApplicationHelper
       parts.map { |part| "#{part.name} #{money_or_soon(part.amount)}" }.join(", ")
   end
 
-  # "Out of every $100 you earn, about $13 goes to federal tax, ..."
+  # "Out of every $100 you earn, about $13 goes to federal tax, ... That leaves about $50."
+  # The student loan part is left out when it rounds to $0.
   def breakdown_summary(dollars)
-    "Out of every $100 you earn, about $#{dollars[:federal_tax]} goes to federal tax, " \
-      "$#{dollars[:payroll_tax]} to payroll tax, $#{dollars[:state_tax]} to state tax, " \
-      "and $#{dollars[:rent]} to rent. That leaves about $#{dollars[:left_after_rent]}."
+    spending = ["$#{dollars[:federal_tax]} goes to federal tax", "$#{dollars[:payroll_tax]} to payroll tax",
+      "$#{dollars[:state_tax]} to state tax"]
+    if dollars[:student_loan].positive?
+      spending += ["$#{dollars[:rent]} to rent", "$#{dollars[:student_loan]} to your student loan"]
+    else
+      spending << "$#{dollars[:rent]} to rent"
+    end
+    "Out of every $100 you earn, about #{spending[0..-2].join(", ")} and #{spending.last}. " \
+      "That leaves about $#{dollars[:left_after_rent]}."
+  end
+
+  # The warning when spending is more than take-home pay.
+  def breakdown_warning(has_loan)
+    has_loan ? "Your rent and student loan are more than your take-home pay." : "Your rent is more than your take-home pay."
+  end
+
+  # "Borrowing $40,000 at 6.52% over 10 years: $455 a month, $54,552 total repaid, $14,552 of that is interest."
+  def student_loan_summary(results)
+    return "You are not borrowing for school." if results.loan_amount&.zero?
+
+    values = [results.loan_rate, results.loan_years, results.monthly_loan_payment, results.loan_total_repaid, results.loan_total_interest]
+    return "Data coming soon" if results.loan_amount.nil? || values.any?(&:nil?)
+
+    years = pluralize(number_with_precision(results.loan_years, precision: 1, strip_insignificant_zeros: true), "year")
+    "Borrowing #{money_or_soon(results.loan_amount)} at #{percent_or_soon(results.loan_rate, 2)} over #{years}: " \
+      "#{money_or_soon(results.monthly_loan_payment)} a month, #{money_or_soon(results.loan_total_repaid)} total repaid, " \
+      "#{money_or_soon(results.loan_total_interest)} of that is interest."
   end
 
   BUDGET_OUTFLOWS = %i[rent loan_payment food transport fun savings].freeze

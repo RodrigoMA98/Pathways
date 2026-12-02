@@ -8,7 +8,7 @@
 # transport, fun), and months of safety net wanted. Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
 class SimulatorResults
-  attr_reader :state_rate
+  attr_reader :state_rate, :loan_rate, :loan_years
 
   def initialize(gross:, state_rate:, monthly_rent:, borrow:, savings_percent:, loan_rate:, loan_years:, fixed_costs:, safety_net_months:)
     parsed = BigDecimal(gross.to_s, exception: false)
@@ -16,6 +16,8 @@ class SimulatorResults
     @state_rate = state_rate
     @monthly_rent = monthly_rent
     @loan = StudentLoan.new(borrow, loan_rate, loan_years)
+    @loan_rate = loan_rate
+    @loan_years = loan_years
     @fixed_costs = fixed_costs
     @safety_net_months = safety_net_months
     percent = BigDecimal(savings_percent.to_s, exception: false)
@@ -96,12 +98,27 @@ class SimulatorResults
 
   # Where each dollar of salary goes (the stacked bar).
   def breakdown
-    @breakdown ||= SalaryBreakdown.new(gross: @gross, state_rate: @state_rate, monthly_rent: @monthly_rent)
+    @breakdown ||= SalaryBreakdown.new(
+      gross: @gross, state_rate: @state_rate, monthly_rent: @monthly_rent, loan_payment: monthly_loan_payment
+    )
   end
 
   # What you pay on the student loan each month.
   def monthly_loan_payment
     @loan.monthly_payment
+  end
+
+  # The student loan, as StudentLoan figures it: amount, rate, years, total repaid and interest.
+  def loan_amount
+    @loan.amount
+  end
+
+  def loan_total_repaid
+    @loan.total_repaid
+  end
+
+  def loan_total_interest
+    @loan.total_interest
   end
 
   # One month of money: lines, savings, and money left.
