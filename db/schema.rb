@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_165318) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,7 +37,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_165318) do
     t.date "as_of", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug"
+    t.string "soc_code"
+    t.string "bls_title"
+    t.integer "national_employment"
+    t.integer "wage_p25_national"
+    t.integer "wage_p75_national"
+    t.decimal "hourly_median_national", precision: 8, scale: 2
+    t.text "pay_basis_note"
+    t.string "source_url"
+    t.string "most_concentrated_cities"
+    t.string "as_of_label"
     t.index ["name"], name: "index_careers_on_name", unique: true
+    t.index ["slug"], name: "index_careers_on_slug", unique: true
   end
 
   create_table "cities", force: :cascade do |t|
@@ -49,7 +61,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_165318) do
     t.date "as_of", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug"
+    t.string "metro_area"
+    t.string "bls_area_code"
+    t.string "hud_fmr_area"
+    t.integer "rent_0br_monthly"
+    t.integer "rent_2br_monthly"
+    t.integer "rent_roommate_share_monthly"
+    t.string "rent_source"
+    t.string "rent_source_url"
+    t.string "rent_as_of"
+    t.integer "median_home_price"
+    t.integer "typical_rent"
+    t.string "zillow_as_of"
+    t.string "zillow_source"
+    t.string "zillow_source_url"
+    t.text "state_tax_note"
+    t.string "state_tax_source"
+    t.string "state_tax_source_url"
+    t.string "state_tax_as_of"
     t.index ["name"], name: "index_cities_on_name", unique: true
+    t.index ["slug"], name: "index_cities_on_slug", unique: true
   end
 
   create_table "education_levels", force: :cascade do |t|
@@ -240,6 +272,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_165318) do
     t.date "as_of", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "wage_p10"
+    t.integer "wage_p25"
+    t.integer "wage_p75"
+    t.integer "wage_p90"
+    t.decimal "hourly_p10", precision: 8, scale: 2
+    t.decimal "hourly_median", precision: 8, scale: 2
+    t.decimal "hourly_p90", precision: 8, scale: 2
+    t.integer "local_employment"
+    t.decimal "jobs_per_1000", precision: 8, scale: 3
+    t.decimal "location_quotient", precision: 6, scale: 2
+    t.decimal "employment_rse_pct", precision: 5, scale: 1
+    t.decimal "wage_rse_pct", precision: 5, scale: 1
+    t.string "data_reliability"
+    t.string "source_url"
+    t.string "as_of_label"
     t.index ["career_id", "city_id"], name: "index_wage_estimates_on_career_id_and_city_id", unique: true
     t.index ["career_id"], name: "index_wage_estimates_on_career_id"
     t.index ["city_id"], name: "index_wage_estimates_on_city_id"

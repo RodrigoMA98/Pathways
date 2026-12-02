@@ -22,12 +22,12 @@
       </div>
       <div>
         <%= label_tag :compare_city_a, "City A", class: label_classes %>
-        <%= select_tag :city_a_id, options_from_collection_for_select(cities, :id, :name, choices.city_a&.id),
+        <%= select_tag :city_a_id, options_from_collection_for_select(cities, :id, :display_name, choices.city_a&.id),
               id: "compare_city_a", class: select_classes %>
       </div>
       <div>
         <%= label_tag :compare_city_b, "City B", class: label_classes %>
-        <%= select_tag :city_b_id, options_from_collection_for_select(cities, :id, :name, choices.city_b&.id),
+        <%= select_tag :city_b_id, options_from_collection_for_select(cities, :id, :display_name, choices.city_b&.id),
               id: "compare_city_b", class: select_classes %>
       </div>
     </div>

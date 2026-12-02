@@ -194,7 +194,7 @@ module ApplicationHelper
     if gap
       sentence = safe_join([
         content_tag(:strong, "Biggest gap: #{gap.label.downcase}."),
-        " In #{city_b.name} it is #{comparison_difference_main(gap).downcase} than in #{city_a.name}."
+        " In #{city_b.display_name} it is #{comparison_difference_main(gap).downcase} than in #{city_a.display_name}."
       ])
       note = comparison.state_rates_differ? ? content_tag(:small, "#{state_tax_note(city_a)} #{state_tax_note(city_b)}", class: "mt-1.5 block text-[0.9rem] text-muted") : nil
       safe_join([sentence, " ", note])

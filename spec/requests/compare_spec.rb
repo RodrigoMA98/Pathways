@@ -1,20 +1,20 @@
 require "rails_helper"
 
 RSpec.describe "Compare cities", type: :request do
-  before { load Rails.root.join("db/seeds.rb") }
+  before { load_seeds_with_pinned_numbers }
 
   let(:doc) { Nokogiri::HTML(response.body) }
   let(:rows) do
     doc.css("turbo-frame#comparison tbody tr").map { |row| row.css("th, td").map { |cell| cell.text.squish } }
   end
 
-  def city(name) = City.find_by!(name: name)
+  def city(slug) = City.find_by!(slug: slug)
 
   it "shows the nurse in Chicago vs Austin by default" do
     get compare_path
 
     expect(response).to have_http_status(:ok)
-    expect(doc.at_css("#compare_career option[selected]").text).to eq "Registered Nurse"
+    expect(doc.at_css("#compare_career option[selected]").text).to eq "Registered nurse"
     expect(doc.at_css("#compare_city_a option[selected]").text).to eq "Chicago, IL"
     expect(doc.at_css("#compare_city_b option[selected]").text).to eq "Austin, TX"
   end
@@ -87,7 +87,7 @@ RSpec.describe "Compare cities", type: :request do
   it "uses the URL params and carries the simulator choices along" do
     electrician = Career.find_by!(name: "Electrician")
 
-    get compare_path, params: {career_id: electrician.id, city_a_id: city("Denver, CO").id, city_b_id: city("Atlanta, GA").id,
+    get compare_path, params: {career_id: electrician.id, city_a_id: city("denver").id, city_b_id: city("atlanta").id,
                                borrow: 15_000, savings: 25, months: 6}
 
     expect(doc.at_css("#compare_career option[selected]").text).to eq "Electrician"
@@ -102,7 +102,7 @@ RSpec.describe "Compare cities", type: :request do
 
   it "has a Back to simulator button that keeps the choices" do
     electrician = Career.find_by!(name: "Electrician")
-    denver = city("Denver, CO")
+    denver = city("denver")
 
     get compare_path, params: {career_id: electrician.id, city_a_id: denver.id, borrow: 15_000, savings: 25, months: 6}
 
@@ -116,13 +116,13 @@ RSpec.describe "Compare cities", type: :request do
   end
 
   it "uses Chicago as City B when City A is Austin" do
-    get compare_path, params: {city_a_id: city("Austin, TX").id}
+    get compare_path, params: {city_a_id: city("austin").id}
 
     expect(doc.at_css("#compare_city_b option[selected]").text).to eq "Chicago, IL"
   end
 
   it "says the cities look the same when A and B are the same city" do
-    get compare_path, params: {city_a_id: city("Denver, CO").id, city_b_id: city("Denver, CO").id}
+    get compare_path, params: {city_a_id: city("denver").id, city_b_id: city("denver").id}
 
     expect(doc.at_css("turbo-frame#comparison [aria-live='polite']").text.squish)
       .to eq "These two cities look the same for this job."
@@ -131,7 +131,7 @@ RSpec.describe "Compare cities", type: :request do
   end
 
   it "shows Data coming soon for unknown values" do
-    WageEstimate.find_by!(career: Career.find_by!(name: "Registered Nurse"), city: city("Austin, TX")).update!(annual_median: nil)
+    WageEstimate.find_by!(career: Career.find_by!(name: "Registered nurse"), city: city("austin")).update!(annual_median: nil)
 
     get compare_path
 

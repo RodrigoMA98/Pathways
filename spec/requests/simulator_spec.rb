@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Simulator", type: :request do
-  before { load Rails.root.join("db/seeds.rb") }
+  before { load_seeds_with_pinned_numbers }
 
   let(:doc) { Nokogiri::HTML(response.body) }
 
@@ -9,9 +9,9 @@ RSpec.describe "Simulator", type: :request do
     get root_path
 
     expect(response).to have_http_status(:ok)
-    expect(doc.at_css("#results-heading").text).to eq "Registered Nurse in Chicago, IL"
+    expect(doc.at_css("#results-heading").text).to eq "Registered nurse in Chicago, IL"
     expect(response.body).to include("$97,550")
-    expect(doc.at_css("#career option[selected]").text).to eq "Registered Nurse"
+    expect(doc.at_css("#career option[selected]").text).to eq "Registered nurse"
     expect(doc.at_css("#city option[selected]").text).to eq "Chicago, IL"
     expect(doc.at_css("#education option[selected]").text).to eq "Bachelor's degree"
   end
@@ -68,7 +68,7 @@ RSpec.describe "Simulator", type: :request do
 
   it "uses the URL params" do
     electrician = Career.find_by!(name: "Electrician")
-    denver = City.find_by!(name: "Denver, CO")
+    denver = City.find_by!(slug: "denver")
 
     get root_path, params: {career_id: electrician.id, city_id: denver.id, borrow: 15_000, savings: 25, months: 6}
 
@@ -101,7 +101,7 @@ RSpec.describe "Simulator", type: :request do
     describe "compare button" do
       it "opens the Compare cities page with the current choices" do
         electrician = Career.find_by!(name: "Electrician")
-        denver = City.find_by!(name: "Denver, CO")
+        denver = City.find_by!(slug: "denver")
 
         get root_path, params: {career_id: electrician.id, city_id: denver.id, borrow: 15_000, savings: 25, months: 6}
 
@@ -166,7 +166,7 @@ RSpec.describe "Simulator", type: :request do
       end
 
       it "adds a note when the plan is over budget" do
-        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 5_000)
 
         get root_path
 
@@ -223,7 +223,7 @@ RSpec.describe "Simulator", type: :request do
       end
 
       it "warns when spending and savings are more than take-home pay" do
-        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 5_000)
 
         get root_path
 
@@ -303,7 +303,7 @@ RSpec.describe "Simulator", type: :request do
       end
 
       it "warns when rent is more than take-home pay and draws left after rent with 0 width" do
-        City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 7_000)
+        City.find_by!(slug: "chicago").update!(rent_1br_monthly: 7_000)
 
         get root_path
 
@@ -334,7 +334,7 @@ RSpec.describe "Simulator", type: :request do
     end
 
     it "labels a high rent as Severely burdened" do
-      City.find_by!(name: "Chicago, IL").update!(rent_1br_monthly: 5_000)
+      City.find_by!(slug: "chicago").update!(rent_1br_monthly: 5_000)
 
       get root_path
 

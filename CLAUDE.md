@@ -39,56 +39,32 @@ Not wanted: **Ahoy, Blazer, Skylight, Rollbar, Honeybadger.** This app must not 
 
 Primary keys: say in step 1 whether the app uses integer ids or UUIDs. Either is fine, but tell me.
 
-## Skeleton first, real data later
+## Real data
 
-We build the whole app with **dummy data first**, then replace dummy data with real data one table at a time.
+Careers, cities and wage estimates now hold real data, loaded by `db/seeds.rb` from `db/data/careers.json` and `db/data/cities.json` (20 careers, 7 cities, 140 local wage rows). Seeds are safe to run twice: rows are found by `slug` and updated. Defaults in the app are looked up by slug (`registered-nurse`, `chicago`, `austin`).
 
-Dummy data rules:
-- Every seeded row has `source` set to `"DUMMY"` and `as_of` set to today.
-- If a page uses any dummy row, show a visible banner: "Sample data. Not real numbers yet."
-- Unknown values are `nil`. The UI shows "Data coming soon". Never show NaN, never crash, never guess a number.
-- Seed only what is listed in this section: 4 careers, 4 cities, the local wages, 5 education levels, and the assumptions.
-- Seeds live in `db/seeds.rb` and must be safe to run twice (use `find_or_create_by`).
-
-Dummy data comes from the UI mockup (`docs/design/pathways.html`, see "UI reference"). Use these exact values:
-
-| Career | Chicago | Austin | Atlanta | Denver |
-|---|---|---|---|---|
-| Registered Nurse | 97,550 | 89,000 | 84,000 | 95,000 |
-| Electrician | 78,000 | 62,000 | 60,000 | 66,000 |
-| Software Developer | 125,000 | 128,000 | 120,000 | 130,000 |
-| High School Teacher | 72,000 | 60,000 | 62,000 | 63,000 |
-
-| City | Rent (1 bedroom, per month) | State income tax rate |
-|---|---|---|
-| Chicago, IL | 1,581 | 0.0495 |
-| Austin, TX | 1,650 | 0 |
-| Atlanta, GA | 1,600 | 0.05 |
-| Denver, CO | 1,800 | 0.044 |
-
-| Education level | Typical amount borrowed |
-|---|---|
-| High school diploma | 0 |
-| Trade school or certificate | 10,000 |
-| Associate degree | 20,000 |
-| Bachelor's degree | 40,000 |
-| Master's degree | 70,000 |
-
-All of the numbers above are fake. They are placeholders until real data replaces them.
+- Wages: BLS OEWS May 2025 (national and metro). Rent: HUD Fair Market Rent FY2026. Home prices and typical rent: Zillow. State tax: Tax Foundation 2026 flat rates (simplified).
+- `as_of` is a real date (careers and wage rows: 2026-05-15; cities: 2025-10-01). The original text is kept in `as_of_label` (careers, wage_estimates) and in `rent_as_of`, `state_tax_as_of`, `zillow_as_of` (cities).
+- JSON null becomes `nil`, never 0. The UI shows "Data coming soon" for nil.
+- `Career#salary_for(city)` returns the city's local median, or the national median when the local one is nil, plus a `local` flag saying which was used. The salary rule lives there, not in views.
+- `City#display_name` is the name plus state ("Chicago, IL"). Use it wherever a city name is shown.
+- The app-level nurse in Chicago now uses the real local median, **100,490** (not 97,550). The 97,550 test values below still hold for the tax and loan services, which take explicit inputs. App-level specs pin the old round numbers with `spec/support/pinned_numbers.rb`; the real values are checked in `spec/db/seeds_spec.rb`.
+- Still dummy: `education_levels` and `assumptions` (`source` "DUMMY", `as_of` today). While any row is dummy, pages show the banner "Sample data. Not real numbers yet."
+- Unknown values are `nil`. Never show NaN, never crash, never guess a number.
 
 ## Data model (keep it this small for now)
 
 | Table | Columns |
 |---|---|
-| `careers` | name, category, plain_description, national p10, national median, national p90 (all may be nil for now), source, as_of |
-| `cities` | name, state, rent_1br_monthly, state_income_tax_rate, source, as_of |
-| `wage_estimates` | career_id, city_id (nil means national), annual_median, source, as_of |
+| `careers` | name, slug (unique), category, plain_description, p10, median, p90 (national), soc_code, bls_title, national_employment, wage_p25_national, wage_p75_national, hourly_median_national, pay_basis_note, source_url, most_concentrated_cities, source, as_of, as_of_label |
+| `cities` | name, slug (unique), state, metro_area, bls_area_code, hud_fmr_area, rent_0br_monthly, rent_1br_monthly, rent_2br_monthly, rent_roommate_share_monthly, rent_source, rent_source_url, rent_as_of, median_home_price, typical_rent, zillow_as_of, zillow_source, zillow_source_url, state_income_tax_rate, state_tax_note, state_tax_source, state_tax_source_url, state_tax_as_of, source, as_of |
+| `wage_estimates` | career_id, city_id (nil means national), annual_median (local), wage_p10, wage_p25, wage_p75, wage_p90, hourly_p10, hourly_median, hourly_p90, local_employment, jobs_per_1000, location_quotient, employment_rse_pct, wage_rse_pct, data_reliability ("normal" or "lower"), source, source_url, as_of, as_of_label |
 | `education_levels` | name, typical_borrow, source, as_of |
 | `assumptions` | key, value, min, max, source, as_of |
 
 Do **not** create `users`, `scenarios`, or saved profiles. The student's choices live in the URL params only.
 
-`wage_estimates` holds the salary for each career in each city, because the city comparison needs different pay per city. In dummy data every career has one row per city (from the table above). Real BLS metro data replaces those rows later (step 11). `education_levels` is a simple global list for now. Linking real pathways to specific careers comes later with real data.
+`wage_estimates` holds the salary for each career in each city, because the city comparison needs different pay per city. Every career has one row per city (20 careers x 7 cities). `education_levels` is a simple global list for now. Linking real pathways to specific careers comes later with real data.
 
 Added later, only when I ask: housing metrics for rent vs buy.
 

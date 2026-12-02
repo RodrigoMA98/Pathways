@@ -22,7 +22,7 @@
 
     <div class="mt-5">
       <%= label_tag :city, "City", class: label_classes %>
-      <%= select_tag :city_id, options_from_collection_for_select(cities, :id, :name, choices.city&.id),
+      <%= select_tag :city_id, options_from_collection_for_select(cities, :id, :display_name, choices.city&.id),
             id: "city", class: select_classes %>
     </div>
 

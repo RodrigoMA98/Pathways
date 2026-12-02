@@ -5,36 +5,93 @@ RSpec.describe "db/seeds.rb" do
     load Rails.root.join("db/seeds.rb")
   end
 
-  it "loads the dummy data" do
+  def wage(career_slug, city_slug)
+    WageEstimate.find_by!(career: Career.find_by!(slug: career_slug), city: City.find_by!(slug: city_slug))
+  end
+
+  it "loads the real data" do
     run_seeds
 
-    expect(Career.count).to eq 4
-    expect(City.count).to eq 4
-    expect(WageEstimate.count).to eq 16
+    expect(Career.count).to eq 20
+    expect(City.count).to eq 7
+    expect(WageEstimate.count).to eq 140
     expect(EducationLevel.count).to eq 5
     expect(Assumption.count).to eq 8
   end
 
-  it "marks every row as DUMMY" do
-    run_seeds
-
-    [Career, City, WageEstimate, EducationLevel, Assumption].each do |model|
-      expect(model.where.not(source: "DUMMY")).to be_empty
-    end
-  end
-
-  it "is safe to run twice" do
+  it "gives the same counts when run twice" do
     run_seeds
     expect { run_seeds }.not_to change { [Career.count, City.count, WageEstimate.count, EducationLevel.count, Assumption.count] }
   end
 
-  it "has the Chicago nurse numbers from CLAUDE.md" do
+  it "keeps no DUMMY rows in careers, cities or wage estimates" do
     run_seeds
-    nurse = Career.find_by!(name: "Registered Nurse")
-    chicago = City.find_by!(name: "Chicago, IL")
 
-    expect(WageEstimate.find_by!(career: nurse, city: chicago).annual_median).to eq 97_550
-    expect(chicago.rent_1br_monthly).to eq 1581
-    expect(chicago.state_income_tax_rate).to eq 0.0495
+    [Career, City, WageEstimate].each do |model|
+      expect(model.where(source: "DUMMY")).to be_empty
+    end
+  end
+
+  it "still seeds education levels and assumptions as DUMMY" do
+    run_seeds
+
+    [EducationLevel, Assumption].each do |model|
+      expect(model.where.not(source: "DUMMY")).to be_empty
+    end
+  end
+
+  it "updates the old dummy rows in place and removes the unmatched teacher" do
+    nurse = Career.create!(name: "Registered Nurse", source: "DUMMY", as_of: Date.current)
+    chicago = City.create!(name: "Chicago, IL", state: "IL", source: "DUMMY", as_of: Date.current)
+    teacher = Career.create!(name: "High School Teacher", source: "DUMMY", as_of: Date.current)
+    WageEstimate.create!(career: teacher, city: chicago, annual_median: 72_000, source: "DUMMY", as_of: Date.current)
+
+    run_seeds
+
+    expect(nurse.reload.slug).to eq "registered-nurse"
+    expect(nurse.name).to eq "Registered nurse"
+    expect(chicago.reload.slug).to eq "chicago"
+    expect(chicago.display_name).to eq "Chicago, IL"
+    expect(Career.exists?(teacher.id)).to be false
+    expect(WageEstimate.where(career_id: teacher.id)).to be_empty
+  end
+
+  it "stores the dates and the original date text" do
+    run_seeds
+
+    nurse = Career.find_by!(slug: "registered-nurse")
+    expect(nurse.as_of).to eq Date.new(2026, 5, 15)
+    expect(nurse.as_of_label).to eq "May 2025 (released May 15, 2026)"
+    expect(wage("registered-nurse", "chicago").as_of_label).to eq nurse.as_of_label
+    expect(City.find_by!(slug: "chicago").as_of).to eq Date.new(2025, 10, 1)
+    expect(City.find_by!(slug: "chicago").state_tax_as_of).to eq "2026"
+  end
+
+  it "imports JSON null as nil, never 0" do
+    run_seeds
+
+    teacher = Career.find_by!(slug: "elementary-teacher")
+    expect(teacher.hourly_median_national).to be_nil
+    expect(wage("elementary-teacher", "chicago").hourly_median).to be_nil
+  end
+
+  it "marks 5 wage rows as lower reliability" do
+    run_seeds
+
+    expect(WageEstimate.where(data_reliability: "lower").count).to eq 5
+  end
+
+  it "has the local nurse wages" do
+    run_seeds
+
+    expect(wage("registered-nurse", "chicago").annual_median).to eq 100_490
+    expect(wage("registered-nurse", "austin").annual_median).to eq 97_890
+  end
+
+  it "has the city rent and state tax numbers" do
+    run_seeds
+
+    expect(City.find_by!(slug: "chicago").rent_1br_monthly).to eq 1581
+    expect(City.find_by!(slug: "atlanta").state_income_tax_rate).to eq 0.0519
   end
 end

@@ -1,6 +1,6 @@
 <section class="rounded-[32px] bg-burgundy px-9 pt-8 pb-7 text-cream" aria-labelledby="results-heading">
   <% if choices.career && choices.city %>
-    <h2 class="font-bold text-gold" id="results-heading"><%= choices.career.name %> in <%= choices.city.name %></h2>
+    <h2 class="font-bold text-gold" id="results-heading"><%= choices.career.name %> in <%= choices.city.display_name %></h2>
   <% else %>
     <h2 class="font-bold text-gold" id="results-heading">Pick a career and a city</h2>
   <% end %>

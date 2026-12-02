@@ -2,8 +2,8 @@
 # from the URL params, and anything missing or out of range gets a safe default.
 # This class only picks and tidies values. It does no finance math.
 class SimulatorChoices
-  DEFAULT_CAREER = "Registered Nurse"
-  DEFAULT_CITY = "Chicago, IL"
+  DEFAULT_CAREER = "registered-nurse" # slug
+  DEFAULT_CITY = "chicago" # slug
   DEFAULT_EDUCATION = "Bachelor's degree"
 
   BORROW = {min: 0, max: 100_000, step: 5_000}.freeze
@@ -13,8 +13,8 @@ class SimulatorChoices
   attr_reader :career, :city, :education_level, :borrow, :savings, :months
 
   def initialize(params = {}, default_city: DEFAULT_CITY)
-    @career = Career.find_by(id: params[:career_id]) || Career.find_by(name: DEFAULT_CAREER) || Career.first
-    @city = City.find_by(id: params[:city_id]) || City.find_by(name: default_city) || City.first
+    @career = Career.find_by(id: params[:career_id]) || Career.find_by(slug: DEFAULT_CAREER) || Career.first
+    @city = City.find_by(id: params[:city_id]) || City.find_by(slug: default_city) || City.first
     @education_level = EducationLevel.find_by(id: params[:education_level_id]) ||
       EducationLevel.find_by(name: DEFAULT_EDUCATION) || EducationLevel.first
 

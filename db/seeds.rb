@@ -1,30 +1,27 @@
-# Dummy data only. Every row is fake: source is "DUMMY" and as_of is today.
-# Safe to run more than once (find_or_create_by).
-# Replace with real data one table at a time (see CLAUDE.md, step 10).
+# Real data for careers, cities and wage_estimates (from db/data/*.json).
+# Education levels and assumptions are still DUMMY (see CLAUDE.md, "Real data").
+# Safe to run more than once: rows are found by slug and updated.
+
+require "json"
 
 dummy = {source: "DUMMY", as_of: Date.current}
 
-careers = [
-  {name: "Registered Nurse", category: "Healthcare", plain_description: "Cares for patients in hospitals and clinics."},
-  {name: "Electrician", category: "Skilled Trades", plain_description: "Installs and repairs electrical wiring in buildings."},
-  {name: "Software Developer", category: "Technology", plain_description: "Designs and builds computer programs and apps."},
-  {name: "High School Teacher", category: "Education", plain_description: "Teaches students in grades 9 to 12."}
-]
+# Dates for the real rows. The JSON has the same facts as text; that text is kept
+# in the as_of_label and *_as_of string columns.
+career_as_of = Date.new(2026, 5, 15) # BLS OEWS May 2025 estimates, released May 15, 2026
+city_as_of = Date.new(2025, 10, 1) # HUD Fair Market Rent FY2026 starts Oct 1, 2025
+city_source = "HUD Fair Market Rent FY2026; Zillow ZHVI and ZORI; Tax Foundation 2026 state income tax rates"
 
-cities = [
-  {name: "Chicago, IL", state: "IL", rent_1br_monthly: 1581, state_income_tax_rate: 0.0495},
-  {name: "Austin, TX", state: "TX", rent_1br_monthly: 1650, state_income_tax_rate: 0},
-  {name: "Atlanta, GA", state: "GA", rent_1br_monthly: 1600, state_income_tax_rate: 0.05},
-  {name: "Denver, CO", state: "CO", rent_1br_monthly: 1800, state_income_tax_rate: 0.044}
-]
+def read_json(name)
+  JSON.parse(Rails.root.join("db/data/#{name}.json").read)
+end
 
-# Annual median pay for each career, in the same city order as above.
-wages = {
-  "Registered Nurse" => {"Chicago, IL" => 97_550, "Austin, TX" => 89_000, "Atlanta, GA" => 84_000, "Denver, CO" => 95_000},
-  "Electrician" => {"Chicago, IL" => 78_000, "Austin, TX" => 62_000, "Atlanta, GA" => 60_000, "Denver, CO" => 66_000},
-  "Software Developer" => {"Chicago, IL" => 125_000, "Austin, TX" => 128_000, "Atlanta, GA" => 120_000, "Denver, CO" => 130_000},
-  "High School Teacher" => {"Chicago, IL" => 72_000, "Austin, TX" => 60_000, "Atlanta, GA" => 62_000, "Denver, CO" => 63_000}
-}
+# Find the row by slug. If it does not have one yet, take over the old dummy row with the same name.
+def find_row(model, slug, old_names)
+  model.find_by(slug: slug) ||
+    model.where(slug: nil).detect { |row| old_names.include?(row.name.downcase) } ||
+    model.new(slug: slug)
+end
 
 education_levels = [
   {name: "High school diploma", typical_borrow: 0},
@@ -46,23 +43,94 @@ assumptions = [
   {key: "fun", value: 400}
 ]
 
-careers.each do |attrs|
-  Career.find_or_create_by!(name: attrs[:name]) { |career| career.assign_attributes(attrs.merge(dummy)) }
+careers_json = read_json("careers")
+cities_json = read_json("cities")
+
+cities_json.each do |data|
+  city = find_row(City, data["id"], [data["name"].downcase, "#{data["name"]}, #{data["state"]}".downcase])
+  city.update!(
+    slug: data["id"],
+    name: data["name"],
+    state: data["state"],
+    metro_area: data["bls_metro_area"],
+    bls_area_code: data["bls_area_code"],
+    hud_fmr_area: data["hud_fmr_area"],
+    rent_0br_monthly: data["rent_0br_monthly"],
+    rent_1br_monthly: data["rent_1br_monthly"],
+    rent_2br_monthly: data["rent_2br_monthly"],
+    rent_roommate_share_monthly: data["rent_roommate_share_monthly"],
+    rent_source: data["rent_source"],
+    rent_source_url: data["rent_source_url"],
+    rent_as_of: data["rent_as_of"],
+    median_home_price: data["median_home_price"],
+    typical_rent: data["typical_rent"],
+    zillow_as_of: data["median_home_price_as_of"],
+    zillow_source: data["zillow_source"],
+    zillow_source_url: data["zillow_source_url"],
+    state_income_tax_rate: data["state_income_tax_rate"],
+    state_tax_note: data["state_tax_note"],
+    state_tax_source: data["state_tax_source"],
+    state_tax_source_url: data["state_tax_source_url"],
+    state_tax_as_of: data["state_tax_as_of"],
+    source: city_source,
+    as_of: city_as_of
+  )
 end
 
-cities.each do |attrs|
-  City.find_or_create_by!(name: attrs[:name]) { |city| city.assign_attributes(attrs.merge(dummy)) }
-end
+careers_json.each do |data|
+  career = find_row(Career, data["id"], [data["name"].downcase])
+  career.update!(
+    slug: data["id"],
+    name: data["name"],
+    category: data["category"],
+    plain_description: data["description"],
+    soc_code: data["soc_code"],
+    bls_title: data["bls_title"],
+    national_employment: data["national_employment"],
+    p10: data["wage_p10_national"],
+    wage_p25_national: data["wage_p25_national"],
+    median: data["wage_median_national"],
+    wage_p75_national: data["wage_p75_national"],
+    p90: data["wage_p90_national"],
+    hourly_median_national: data["hourly_median_national"],
+    pay_basis_note: data["pay_basis_note"],
+    most_concentrated_cities: data["most_concentrated_cities"],
+    source: data["source"],
+    source_url: data["source_url"],
+    as_of: career_as_of,
+    as_of_label: data["as_of"]
+  )
 
-wages.each do |career_name, by_city|
-  career = Career.find_by!(name: career_name)
-  by_city.each do |city_name, annual_median|
-    city = City.find_by!(name: city_name)
-    WageEstimate.find_or_create_by!(career: career, city: city) do |estimate|
-      estimate.assign_attributes(dummy.merge(annual_median: annual_median))
-    end
+  data["local"].each do |city_slug, local|
+    city = City.find_by!(slug: city_slug)
+    estimate = WageEstimate.find_or_initialize_by(career: career, city: city)
+    estimate.update!(
+      annual_median: local["wage_median_local"],
+      wage_p10: local["wage_p10_local"],
+      wage_p25: local["wage_p25_local"],
+      wage_p75: local["wage_p75_local"],
+      wage_p90: local["wage_p90_local"],
+      hourly_p10: local["hourly_p10_local"],
+      hourly_median: local["hourly_median_local"],
+      hourly_p90: local["hourly_p90_local"],
+      local_employment: local["local_employment"],
+      jobs_per_1000: local["jobs_per_1000"],
+      location_quotient: local["location_quotient"],
+      employment_rse_pct: local["employment_rse_pct"],
+      wage_rse_pct: local["wage_rse_pct"],
+      data_reliability: local["data_reliability"],
+      source: data["source"],
+      source_url: data["source_url"],
+      as_of: career_as_of,
+      as_of_label: data["as_of"]
+    )
   end
 end
+
+# Dummy rows with no match in the JSON (High School Teacher) go away, with their wage rows.
+WageEstimate.where(source: "DUMMY").destroy_all
+Career.where(source: "DUMMY").destroy_all
+City.where(source: "DUMMY").destroy_all
 
 education_levels.each do |attrs|
   EducationLevel.find_or_create_by!(name: attrs[:name]) { |level| level.assign_attributes(attrs.merge(dummy)) }

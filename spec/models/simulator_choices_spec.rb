@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe SimulatorChoices do
-  before { load Rails.root.join("db/seeds.rb") }
+  before { load_seeds_with_pinned_numbers }
 
   it "uses the defaults when there are no params" do
     choices = described_class.new({})
 
-    expect(choices.career.name).to eq "Registered Nurse"
-    expect(choices.city.name).to eq "Chicago, IL"
+    expect(choices.career.name).to eq "Registered nurse"
+    expect(choices.city.display_name).to eq "Chicago, IL"
     expect(choices.education_level.name).to eq "Bachelor's degree"
     expect(choices.borrow).to eq 40_000
     expect(choices.savings).to eq 15
@@ -16,7 +16,7 @@ RSpec.describe SimulatorChoices do
 
   it "reads choices from params" do
     electrician = Career.find_by!(name: "Electrician")
-    austin = City.find_by!(name: "Austin, TX")
+    austin = City.find_by!(slug: "austin")
     trade = EducationLevel.find_by!(name: "Trade school or certificate")
 
     choices = described_class.new({career_id: electrician.id, city_id: austin.id, education_level_id: trade.id,
@@ -33,8 +33,8 @@ RSpec.describe SimulatorChoices do
   it "falls back to defaults for ids that do not exist" do
     choices = described_class.new({career_id: "0", city_id: "abc", education_level_id: "-1"})
 
-    expect(choices.career.name).to eq "Registered Nurse"
-    expect(choices.city.name).to eq "Chicago, IL"
+    expect(choices.career.name).to eq "Registered nurse"
+    expect(choices.city.display_name).to eq "Chicago, IL"
     expect(choices.education_level.name).to eq "Bachelor's degree"
   end
 

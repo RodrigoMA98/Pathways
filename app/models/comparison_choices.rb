@@ -3,8 +3,8 @@
 # Nothing is saved: the values come from the URL params. It builds one
 # SimulatorChoices for each city, so both cities use the same assumptions.
 class ComparisonChoices
-  DEFAULT_CITY_B = "Austin, TX"
-  FALLBACK_CITY_B = "Chicago, IL" # used when City A is already Austin
+  DEFAULT_CITY_B = "austin" # slug
+  FALLBACK_CITY_B = "chicago" # used when City A is already Austin
 
   attr_reader :choices_a, :choices_b
 
@@ -15,7 +15,7 @@ class ComparisonChoices
     }
 
     @choices_a = SimulatorChoices.new(shared.merge(city_id: params[:city_a_id]))
-    default_b = (choices_a.city&.name == DEFAULT_CITY_B) ? FALLBACK_CITY_B : DEFAULT_CITY_B
+    default_b = (choices_a.city&.slug == DEFAULT_CITY_B) ? FALLBACK_CITY_B : DEFAULT_CITY_B
     @choices_b = SimulatorChoices.new(shared.merge(city_id: params[:city_b_id]), default_city: default_b)
   end
 

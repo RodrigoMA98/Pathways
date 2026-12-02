@@ -12,4 +12,31 @@ RSpec.describe Career, type: :model do
   it "allows unknown national wages" do
     expect(build(:career, p10: nil, median: nil, p90: nil)).to be_valid
   end
+
+  describe "#salary_for" do
+    let(:career) { create(:career, median: 90_000) }
+    let(:city) { create(:city) }
+
+    it "uses the local median and says it is local" do
+      create(:wage_estimate, career: career, city: city, annual_median: 100_000)
+
+      expect(career.salary_for(city)).to have_attributes(amount: 100_000, local: true)
+    end
+
+    it "falls back to the national median when the local median is nil" do
+      create(:wage_estimate, career: career, city: city, annual_median: nil)
+
+      expect(career.salary_for(city)).to have_attributes(amount: 90_000, local: false)
+    end
+
+    it "falls back to the national median when the city has no wage row" do
+      expect(career.salary_for(city)).to have_attributes(amount: 90_000, local: false)
+    end
+
+    it "returns a nil amount when there is no data at all" do
+      career.update!(median: nil)
+
+      expect(career.salary_for(city)).to have_attributes(amount: nil, local: false)
+    end
+  end
 end

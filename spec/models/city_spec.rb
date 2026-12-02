@@ -11,4 +11,8 @@ RSpec.describe City, type: :model do
   it { is_expected.to validate_presence_of(:as_of) }
   it { is_expected.to validate_numericality_of(:state_income_tax_rate).is_greater_than_or_equal_to(0).is_less_than_or_equal_to(1).allow_nil }
   it { is_expected.to validate_numericality_of(:rent_1br_monthly).is_greater_than_or_equal_to(0).allow_nil }
+
+  it "shows the name and state together" do
+    expect(build(:city, name: "Chicago", state: "IL").display_name).to eq "Chicago, IL"
+  end
 end
