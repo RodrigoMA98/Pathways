@@ -26,12 +26,9 @@
   <body class="min-h-screen font-sans">
     <%= render "layouts/header" %>
 
-    <% if sample_data? %>
-      <div class="bg-gold px-6 py-2.5 text-center font-bold" role="note">
-        <span aria-hidden="true">&#9888;</span>
-        Sample data. Not real numbers yet.
-      </div>
-    <% end %>
+    <div class="bg-gold px-6 py-2.5 text-center font-bold" role="note">
+      Salary, rent and taxes use real data. Education costs and food, transportation and fun are estimates.
+    </div>
 
     <main class="mx-auto max-w-[1180px] px-6 py-7">
       <%= yield %>

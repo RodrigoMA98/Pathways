@@ -16,7 +16,7 @@ RSpec.describe "db/seeds.rb" do
     expect(City.count).to eq 7
     expect(WageEstimate.count).to eq 140
     expect(EducationLevel.count).to eq 5
-    expect(Assumption.count).to eq 8
+    expect(Assumption.count).to eq 7
   end
 
   it "gives the same counts when run twice" do
@@ -32,12 +32,32 @@ RSpec.describe "db/seeds.rb" do
     end
   end
 
-  it "still seeds education levels and assumptions as DUMMY" do
+  it "seeds education levels and assumptions as ESTIMATE with a fixed date" do
     run_seeds
 
     [EducationLevel, Assumption].each do |model|
-      expect(model.where.not(source: "DUMMY")).to be_empty
+      expect(model.where.not(source: "ESTIMATE")).to be_empty
+      expect(model.pluck(:as_of).uniq).to eq [Date.new(2026, 12, 2)]
     end
+  end
+
+  it "has no utilities assumption, and removes an old one" do
+    Assumption.create!(key: "utilities", value: 200, source: "DUMMY", as_of: Date.current)
+
+    run_seeds
+
+    expect(Assumption.find_by(key: "utilities")).to be_nil
+    expect(Assumption.pluck(:key)).to match_array %w[savings_rate safety_net_months loan_rate loan_years food transport fun]
+  end
+
+  it "turns old DUMMY education and assumption rows into ESTIMATE rows" do
+    EducationLevel.create!(name: "Bachelor's degree", typical_borrow: 1, source: "DUMMY", as_of: Date.new(2026, 1, 1))
+    Assumption.create!(key: "food", value: 1, source: "DUMMY", as_of: Date.new(2026, 1, 1))
+
+    run_seeds
+
+    expect(EducationLevel.find_by!(name: "Bachelor's degree")).to have_attributes(source: "ESTIMATE", typical_borrow: 40_000)
+    expect(Assumption.find_by!(key: "food")).to have_attributes(source: "ESTIMATE", value: 600)
   end
 
   it "updates the old dummy rows in place and removes the unmatched teacher" do

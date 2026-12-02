@@ -11,6 +11,7 @@ RSpec.describe "Pages", type: :request do
       expect(response.body).to include("Simulator")
       expect(response.body).to include("What this app does not show")
       expect(response.body).to include("The median is not starting pay.")
+      expect(response.body).to include("Rent is a one-bedroom HUD Fair Market Rent benchmark (FY2026) and includes basic utilities.")
     end
 
     it "marks Simulator as the current tab" do
@@ -32,21 +33,20 @@ RSpec.describe "Pages", type: :request do
     end
   end
 
-  describe "sample data banner" do
-    it "shows when a dummy row exists" do
-      create(:career, source: "DUMMY")
-
+  describe "data notice" do
+    it "always shows what is real and what is an estimate" do
       get root_path
 
-      expect(response.body).to include("Sample data. Not real numbers yet.")
+      expect(response.body).to include("Salary, rent and taxes use real data. Education costs and food, transportation and fun are estimates.")
+      expect(response.body).not_to include("Sample data")
     end
 
-    it "is hidden when no dummy rows exist" do
-      create(:career, source: "BLS OEWS May 2025")
+    it "shows on the compare and sources pages too" do
+      [compare_path, sources_path].each do |path|
+        get path
 
-      get root_path
-
-      expect(response.body).not_to include("Sample data. Not real numbers yet.")
+        expect(response.body).to include("Salary, rent and taxes use real data.")
+      end
     end
   end
 end

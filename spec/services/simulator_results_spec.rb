@@ -6,7 +6,7 @@ RSpec.describe SimulatorResults do
   # The loan and fixed cost numbers match the dummy assumptions in db/seeds.rb.
   def build_results(**overrides)
     described_class.new(borrow: 40_000, savings_percent: 15, loan_rate: 0.0652, loan_years: 10,
-      fixed_costs: {food: 600, utilities: 200, transport: 300, fun: 400},
+      fixed_costs: {food: 600, transport: 300, fun: 400},
       safety_net_months: 3, **overrides)
   end
 
@@ -64,16 +64,16 @@ RSpec.describe SimulatorResults do
     it "builds the monthly budget from take-home, rent, loan and fixed costs" do
       budget = results.budget
 
-      expect(cents(budget.total_expenses)).to eq 3_535.60
+      expect(cents(budget.total_expenses)).to eq 3_335.60
       expect(cents(budget.monthly_savings)).to eq 907.85
-      expect(cents(budget.money_left)).to eq 1_608.86
+      expect(cents(budget.money_left)).to eq 1_808.86
     end
 
     it "has no loan payment when nothing is borrowed" do
       results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581, borrow: 0)
 
       expect(results.monthly_loan_payment).to eq 0
-      expect(cents(results.budget.money_left)).to eq 2_063.46
+      expect(cents(results.budget.money_left)).to eq 2_263.46
     end
 
     it "has no budget when a loan assumption is missing but money is borrowed" do
@@ -85,7 +85,7 @@ RSpec.describe SimulatorResults do
 
     it "has no budget when a fixed cost is missing" do
       results = build_results(gross: 97_550, state_rate: 0.0495, monthly_rent: 1_581,
-        fixed_costs: {food: nil, utilities: 200, transport: 300, fun: 400})
+        fixed_costs: {food: nil, transport: 300, fun: 400})
 
       expect(results.budget.lines).to be_nil
     end

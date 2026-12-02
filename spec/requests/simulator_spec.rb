@@ -124,10 +124,10 @@ RSpec.describe "Simulator", type: :request do
       it "shows the nurse's safety net with the default $40,000 loan" do
         get root_path
 
-        expect(card_text).to include("About 12 months to save 3 months of expenses.")
-        expect(card_text).to include("Goal: $10,607 saved. You save $908 a month.")
-        expect(dots.size).to eq 12
-        expect(card_text).to include("Each dot is one month of saving: about 12 months in all.")
+        expect(card_text).to include("About 11 months to save 3 months of expenses.")
+        expect(card_text).to include("Goal: $10,007 saved. You save $908 a month.")
+        expect(dots.size).to eq 11
+        expect(card_text).to include("Each dot is one month of saving: about 11 months in all.")
         expect(card_text).not_to include("Heads up")
       end
 
@@ -141,7 +141,7 @@ RSpec.describe "Simulator", type: :request do
         get root_path, params: {borrow: 0}
 
         expect(card_text).to include("About 10 months to save 3 months of expenses.")
-        expect(card_text).to include("Goal: $9,243 saved.")
+        expect(card_text).to include("Goal: $8,643 saved.")
         expect(dots.size).to eq 10
       end
 
@@ -153,8 +153,8 @@ RSpec.describe "Simulator", type: :request do
       it "handles 6 months" do
         get root_path, params: {months: 6}
 
-        expect(card_text).to include("About 23 months to save 6 months of expenses.")
-        expect(dots.size).to eq 23
+        expect(card_text).to include("About 22 months to save 6 months of expenses.")
+        expect(dots.size).to eq 22
       end
 
       it "says the safety net never gets built when savings is 0" do
@@ -192,9 +192,9 @@ RSpec.describe "Simulator", type: :request do
         get root_path
 
         expect(rows).to eq [
-          "Take-home pay $6,052 100%", "Rent -$1,581 26%", "Student loan payment -$455 8%",
-          "Food -$600 10%", "Utilities -$200 3%", "Transportation -$300 5%", "Fun -$400 7%",
-          "Savings -$908 15%", "Money left On track $1,609 27%"
+          "Take-home pay $6,052 100%", "Rent (includes basic utilities) -$1,581 26%", "Student loan payment -$455 8%",
+          "Food -$600 10%", "Transportation -$300 5%", "Fun -$400 7%",
+          "Savings -$908 15%", "Money left On track $1,809 30%"
         ]
         expect(results_text).not_to include("Your spending and savings are more than your take-home pay.")
       end
@@ -210,7 +210,7 @@ RSpec.describe "Simulator", type: :request do
         get root_path, params: {borrow: 0}
 
         expect(rows).to include("Student loan payment $0 0%")
-        expect(rows.last).to eq "Money left On track $2,063 34%"
+        expect(rows.last).to eq "Money left On track $2,263 37%"
       end
 
       it "follows the savings slider and the assumptions table" do

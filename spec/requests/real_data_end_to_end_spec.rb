@@ -78,6 +78,37 @@ RSpec.describe "Real data end to end", type: :request do
     end
   end
 
+  describe "monthly budget and safety net (nurse, $40,000 loan at 6.52%, 15% savings, 3 months)" do
+    def budget_for(city) = results_for(city).budget
+
+    it "matches the hand-computed numbers for Chicago" do
+      budget = budget_for(chicago)
+
+      expect(results_for(chicago).monthly_take_home.round(2)).to eq 6_212.54
+      expect(budget.total_expenses.round(2)).to eq 3_335.60
+      expect(budget.monthly_savings.round(2)).to eq 931.88
+      expect(budget.money_left.round(2)).to eq 1_945.06
+      expect(results_for(chicago).safety_net.months_to_build.round(2)).to eq 10.74
+    end
+
+    it "matches the hand-computed numbers for Austin" do
+      budget = budget_for(austin)
+
+      expect(results_for(austin).monthly_take_home.round(2)).to eq 6_474.63
+      expect(budget.total_expenses.round(2)).to eq 3_316.60
+      expect(budget.monthly_savings.round(2)).to eq 971.20
+      expect(budget.money_left.round(2)).to eq 2_186.84
+      expect(results_for(austin).safety_net.months_to_build.round(2)).to eq 10.24
+    end
+
+    it "has no utilities line, and says rent includes basic utilities" do
+      names = budget_for(chicago).lines.map(&:name)
+
+      expect(names).to include("Rent (includes basic utilities)")
+      expect(names).not_to include("Utilities")
+    end
+  end
+
   describe "Chicago vs Austin" do
     it "has total taxes as the biggest gap" do
       choices = ComparisonChoices.new

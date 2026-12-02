@@ -89,7 +89,7 @@ class SimulatorChoices
   end
 
   def fixed_costs
-    %w[food utilities transport fun].to_h { |key| [key.to_sym, Assumption.value_of(key)] }
+    %w[food transport fun].to_h { |key| [key.to_sym, Assumption.value_of(key)] }
   end
 
   # All the numbers for this career and city, ready to show.

@@ -6,7 +6,7 @@ RSpec.describe MonthlyBudget do
   # Nurse in Chicago: take-home 72,627.70 a year, rent 1,581, 15% savings.
   def nurse_budget(loan_payment: 0, **overrides)
     described_class.new(take_home: TakeHome.new(97_550, 0.0495).monthly, rent: 1_581, loan_payment: loan_payment,
-      savings_rate: 0.15, food: 600, utilities: 200, transport: 300, fun: 400, **overrides)
+      savings_rate: 0.15, food: 600, transport: 300, fun: 400, **overrides)
   end
 
   describe "nurse in Chicago with no loan" do
@@ -14,14 +14,14 @@ RSpec.describe MonthlyBudget do
 
     it "figures savings, expenses and money left" do
       expect(cents(budget.monthly_savings)).to eq 907.85
-      expect(budget.total_expenses).to eq 3_081
-      expect(cents(budget.money_left)).to eq 2_063.46
+      expect(budget.total_expenses).to eq 2_881
+      expect(cents(budget.money_left)).to eq 2_263.46
       expect(budget.over_budget?).to be false
     end
 
     it "lists the lines in order" do
       expect(budget.lines.map(&:name)).to eq [
-        "Take-home pay", "Rent", "Student loan payment", "Food", "Utilities",
+        "Take-home pay", "Rent (includes basic utilities)", "Student loan payment", "Food",
         "Transportation", "Fun", "Savings", "Money left"
       ]
     end
@@ -46,12 +46,12 @@ RSpec.describe MonthlyBudget do
 
     it "adds the loan payment to expenses" do
       expect(cents(budget.lines.find { |line| line.key == :loan_payment }.amount)).to eq 454.60
-      expect(cents(budget.total_expenses)).to eq 3_535.60
+      expect(cents(budget.total_expenses)).to eq 3_335.60
     end
 
     it "has less money left" do
       expect(cents(budget.monthly_savings)).to eq 907.85
-      expect(cents(budget.money_left)).to eq 1_608.86
+      expect(cents(budget.money_left)).to eq 1_808.86
       expect(budget.over_budget?).to be false
     end
   end
@@ -60,7 +60,7 @@ RSpec.describe MonthlyBudget do
     subject(:budget) { nurse_budget(rent: 5_000) }
 
     it "has a negative money left, and is over budget" do
-      expect(cents(budget.money_left)).to eq(-1_355.54) # 6,052.31 - 6,500 - 907.85
+      expect(cents(budget.money_left)).to eq(-1_155.54) # 6,052.31 - 6,300 - 907.85
       expect(budget.over_budget?).to be true
     end
 
@@ -71,7 +71,7 @@ RSpec.describe MonthlyBudget do
 
     it "is not over budget when money left is exactly 0" do
       budget = described_class.new(take_home: 1_000, rent: 850, loan_payment: 0, savings_rate: 0.15,
-        food: 0, utilities: 0, transport: 0, fun: 0)
+        food: 0, transport: 0, fun: 0)
 
       expect(budget.money_left).to eq 0
       expect(budget.over_budget?).to be false
@@ -83,7 +83,7 @@ RSpec.describe MonthlyBudget do
       budget = nurse_budget(savings_rate: 0)
 
       expect(budget.monthly_savings).to eq 0
-      expect(cents(budget.money_left)).to eq 2_971.31
+      expect(cents(budget.money_left)).to eq 3_171.31
     end
   end
 
@@ -91,14 +91,14 @@ RSpec.describe MonthlyBudget do
     subject(:budget) { nurse_budget(take_home: 0) }
 
     it "still adds things up, with no shares and a negative money left" do
-      expect(budget.money_left).to eq(-3_081)
+      expect(budget.money_left).to eq(-2_881)
       expect(budget.over_budget?).to be true
       expect(budget.lines.map(&:share)).to all(be_nil)
     end
   end
 
   describe "unknown (nil) inputs" do
-    %i[take_home rent loan_payment savings_rate food utilities transport fun].each do |name|
+    %i[take_home rent loan_payment savings_rate food transport fun].each do |name|
       it "has no lines or totals when #{name} is nil" do
         budget = nurse_budget(name => nil)
 

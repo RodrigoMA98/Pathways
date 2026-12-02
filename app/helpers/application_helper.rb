@@ -1,13 +1,4 @@
 module ApplicationHelper
-  DUMMY_SOURCE = "DUMMY"
-
-  # True when any row in the app is sample data. Drives the "Sample data" banner.
-  def sample_data?
-    [Career, City, WageEstimate, EducationLevel, Assumption].any? do |model|
-      model.exists?(source: DUMMY_SOURCE)
-    end
-  end
-
   # "$97,550" for a number, or "Data coming soon" when we do not have it (nil).
   def money_or_soon(amount)
     return "Data coming soon" if amount.nil?
@@ -86,7 +77,7 @@ module ApplicationHelper
       "and $#{dollars[:rent]} to rent. That leaves about $#{dollars[:left_after_rent]}."
   end
 
-  BUDGET_OUTFLOWS = %i[rent loan_payment food utilities transport fun savings].freeze
+  BUDGET_OUTFLOWS = %i[rent loan_payment food transport fun savings].freeze
 
   # Money going out shows with a minus sign, like "-$1,581". Money in and
   # money left show as they are.

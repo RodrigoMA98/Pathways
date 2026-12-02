@@ -4,7 +4,7 @@
 #
 # Takes plain numbers: yearly gross pay, state tax rate (0.0495 is 4.95%),
 # one bedroom rent per month, amount borrowed, savings in percent (15 is 15%),
-# loan rate and years, the four monthly fixed costs (food, utilities,
+# loan rate and years, the three monthly fixed costs (food,
 # transport, fun), and months of safety net wanted. Amounts are exact (BigDecimal, not rounded);
 # round only when showing them. Anything that cannot be figured is nil.
 class SimulatorResults
@@ -112,7 +112,6 @@ class SimulatorResults
       loan_payment: monthly_loan_payment,
       savings_rate: @savings_rate,
       food: @fixed_costs[:food],
-      utilities: @fixed_costs[:utilities],
       transport: @fixed_costs[:transport],
       fun: @fixed_costs[:fun]
     )

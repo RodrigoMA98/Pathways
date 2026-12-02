@@ -11,7 +11,7 @@ RSpec.describe CityComparison do
   def results_for(gross:, state_rate:, rent:, savings: 15)
     SimulatorResults.new(
       gross: gross, state_rate: state_rate, monthly_rent: rent, borrow: 40_000, savings_percent: savings,
-      loan_rate: 0.0652, loan_years: 10, fixed_costs: {food: 600, utilities: 200, transport: 300, fun: 400},
+      loan_rate: 0.0652, loan_years: 10, fixed_costs: {food: 600, transport: 300, fun: 400},
       safety_net_months: 3
     )
   end
@@ -70,9 +70,9 @@ RSpec.describe CityComparison do
       expect([rows[:rent_share].a_label, rows[:rent_share].b_label]).to eq %w[Affordable Affordable]
     end
 
-    it "compares time to build the safety net: 11.7 vs 12.1 months" do
-      expect(rows[:time_to_build].a.round(1).to_f).to eq 11.7
-      expect(rows[:time_to_build].b.round(1).to_f).to eq 12.1
+    it "compares time to build the safety net: 11.0 vs 11.4 months" do
+      expect(rows[:time_to_build].a.round(1).to_f).to eq 11.0
+      expect(rows[:time_to_build].b.round(1).to_f).to eq 11.4
       expect(rows[:time_to_build].note).to eq "3 months of expenses"
       expect(rows[:time_to_build].unit).to eq :months
     end
@@ -171,7 +171,7 @@ RSpec.describe CityComparison do
 
       expect(row.a_label).to be_nil
       expect(row.b_label).to eq "No savings"
-      expect(row.a.round(1).to_f).to eq 11.7
+      expect(row.a.round(1).to_f).to eq 11.0
       expect(row.b).to be_nil
       expect(row.status).to eq :not_comparable
     end

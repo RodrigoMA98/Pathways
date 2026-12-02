@@ -1,6 +1,7 @@
 # One month of money: where take-home pay goes, and what is left.
 #   Monthly savings = savings rate x take-home pay.
-#   Total expenses  = rent + loan payment + food + utilities + transport + fun.
+#   Total expenses  = rent + loan payment + food + transport + fun.
+#   (Rent already includes basic utilities: HUD Fair Market Rent counts them.)
 #   Money left      = take-home pay - total expenses - savings (can be negative).
 #
 # Takes plain monthly numbers, and a savings rate like 0.15 for 15%.
@@ -11,13 +12,12 @@ class MonthlyBudget
   # share: amount / take-home pay.
   Line = Data.define(:key, :name, :amount, :share)
 
-  def initialize(take_home:, rent:, loan_payment:, savings_rate:, food:, utilities:, transport:, fun:)
+  def initialize(take_home:, rent:, loan_payment:, savings_rate:, food:, transport:, fun:)
     @take_home = parse(take_home)
     @rent = parse(rent)
     @loan_payment = parse(loan_payment)
     @savings_rate = parse(savings_rate)
     @food = parse(food)
-    @utilities = parse(utilities)
     @transport = parse(transport)
     @fun = parse(fun)
   end
@@ -31,7 +31,7 @@ class MonthlyBudget
   def total_expenses
     return unless available?
 
-    @rent + @loan_payment + @food + @utilities + @transport + @fun
+    @rent + @loan_payment + @food + @transport + @fun
   end
 
   def money_left
@@ -51,10 +51,9 @@ class MonthlyBudget
 
     [
       line(:take_home, "Take-home pay", @take_home),
-      line(:rent, "Rent", @rent),
+      line(:rent, "Rent (includes basic utilities)", @rent),
       line(:loan_payment, "Student loan payment", @loan_payment),
       line(:food, "Food", @food),
-      line(:utilities, "Utilities", @utilities),
       line(:transport, "Transportation", @transport),
       line(:fun, "Fun", @fun),
       line(:savings, "Savings", monthly_savings),
@@ -70,7 +69,7 @@ class MonthlyBudget
   end
 
   def available?
-    [@take_home, @rent, @loan_payment, @savings_rate, @food, @utilities, @transport, @fun].none?(&:nil?)
+    [@take_home, @rent, @loan_payment, @savings_rate, @food, @transport, @fun].none?(&:nil?)
   end
 
   def line(key, name, amount)

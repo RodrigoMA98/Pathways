@@ -33,7 +33,7 @@ RSpec.describe "Compare cities", type: :request do
     expect(rows[3][1..]).to eq ["$18,972", "$19,800", "$828 more 4.4% more"]
     expect(rows[4][1..]).to eq ["$53,656", "$51,642", "$2,014 less 3.8% less"]
     expect(rows[5][1..]).to eq ["19.4% Affordable", "22.2% Affordable", "2.8 points more"]
-    expect(rows[6][1..]).to eq ["11.7 months", "12.1 months", "0.4 months more"]
+    expect(rows[6][1..]).to eq ["11.0 months", "11.4 months", "0.4 months more"]
   end
 
   it "uses real table headers and a caption" do

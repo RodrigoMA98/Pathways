@@ -74,7 +74,7 @@ RSpec.describe SimulatorChoices do
 
     expect(choices.loan_rate).to eq BigDecimal("0.0652")
     expect(choices.loan_years).to eq 10
-    expect(choices.fixed_costs).to eq(food: 600, utilities: 200, transport: 300, fun: 400)
+    expect(choices.fixed_costs).to eq(food: 600, transport: 300, fun: 400)
   end
 
   it "uses changed assumptions, nothing is hard-coded" do

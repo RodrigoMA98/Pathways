@@ -49,7 +49,8 @@ Careers, cities and wage estimates now hold real data, loaded by `db/seeds.rb` f
 - `Career#salary_for(city)` returns the city's local median, or the national median when the local one is nil, plus a `local` flag saying which was used. The salary rule lives there, not in views.
 - `City#display_name` is the name plus state ("Chicago, IL"). Use it wherever a city name is shown.
 - The app-level nurse in Chicago now uses the real local median, **100,490** (not 97,550). The 97,550 test values below still hold for the tax and loan services, which take explicit inputs. App-level specs pin the old round numbers with `spec/support/pinned_numbers.rb`; the real values are checked in `spec/db/seeds_spec.rb`.
-- Still dummy: `education_levels` and `assumptions` (`source` "DUMMY", `as_of` today). While any row is dummy, pages show the banner "Sample data. Not real numbers yet."
+- Estimates: `education_levels` and `assumptions` are our own estimates, not real data (`source` "ESTIMATE", `as_of` a fixed date written once in `db/seeds.rb`). Every page shows a permanent notice: "Salary, rent and taxes use real data. Education costs and food, transportation and fun are estimates."
+- There is no utilities line. HUD Fair Market Rent already includes basic utilities, so the budget row is "Rent (includes basic utilities)".
 - Unknown values are `nil`. Never show NaN, never crash, never guess a number.
 
 ## Data model (keep it this small for now)
@@ -68,7 +69,7 @@ Do **not** create `users`, `scenarios`, or saved profiles. The student's choices
 
 Added later, only when I ask: housing metrics for rent vs buy.
 
-Starting `assumptions`: savings_rate 0.15 (min 0.05, max 0.30), safety_net_months 3 (min 1, max 6), loan_rate 0.0652, loan_years 10, food 600, utilities 200, transport 300, fun 400 (the last four are monthly dollars, the same in every city for now).
+Starting `assumptions`: savings_rate 0.15 (min 0.05, max 0.30), safety_net_months 3 (min 1, max 6), loan_rate 0.0652, loan_years 10, food 600, transport 300, fun 400 (the last three are monthly dollars, the same in every city for now).
 
 ## Where the math lives
 
@@ -110,7 +111,7 @@ Student loan: M = L x r x (1+r)^n / ((1+r)^n - 1), where L = amount borrowed, r 
 
 Monthly budget (this matches the mockup):
 - Monthly savings = savings_rate x monthly take-home.
-- Monthly expenses = rent + loan payment + food + utilities + transport + fun.
+- Monthly expenses = rent + loan payment + food + transport + fun. (Rent already includes basic utilities.)
 - Money left = monthly take-home - monthly expenses - monthly savings. If it is negative, show a clear warning ("Your spending and savings are more than your take-home pay").
 - Safety net target = safety_net_months x monthly expenses.
 - Time to build = target / monthly savings, in months (show "never" if savings is 0).
@@ -131,8 +132,9 @@ Rent vs buy (last): yearly user cost = P x [ B x r_b + (1 - B) x r_s + property_
 5. **Rent boundaries:** exactly 30% is Affordable. Exactly 50% is Cost-burdened.
 6. **Loan:** 0% interest, 12,000 over 10 years is 100 per month. 30,000 at 6.52% over 10 years is about 340.95 per month.
 7. **Budget and safety net (nurse in Chicago, 15% savings, 3 months, rates from assumptions):**
-   - With no loan: monthly savings 907.85, expenses 3,081, target 9,243, about 10.2 months to build, money left about 2,063.
-   - With a $40,000 loan: loan payment about 454.60, expenses about 3,535.60, target about 10,607, about 11.7 months to build, money left about 1,609.
+   - With no loan: monthly savings 907.85, expenses 2,881, target 8,643, about 9.5 months to build, money left about 2,263.
+   - With a $40,000 loan: loan payment about 454.60, expenses about 3,335.60, target about 10,007, about 11.0 months to build, money left about 1,809.
+   - Real seeded data, nurse with a $40,000 loan (`spec/requests/real_data_end_to_end_spec.rb`): Chicago take-home 6,212.54 a month, expenses 3,335.60, savings 931.88, money left 1,945.06, 10.74 months to build. Austin take-home 6,474.63, expenses 3,316.60, savings 971.20, money left 2,186.84, 10.24 months.
 
 If code gives a different answer, find out why. Do not force the numbers to match.
 
@@ -160,7 +162,7 @@ Do these in order, one per request. Stop after each.
 
 - Rebuild the look and layout in ERB views and Tailwind. Do not use React. Do not copy the file into `app/` or `public/`.
 - Copy the colors and fonts from the `:root` block at the top into the Tailwind theme (burgundy, cream, gold, charcoal).
-- Match these parts: the header with two tabs (Simulator, Compare cities), the "Sample data" banner, the controls card on the left, the burgundy hero card with the big monthly take-home number, the stacked bar with a legend and a text summary, the rent badge, the two tax stats, the monthly budget table, the safety net card, and the comparison table with a difference column.
+- Match these parts: the header with two tabs (Simulator, Compare cities), the data notice banner (now a permanent notice, see "Real data"), the controls card on the left, the burgundy hero card with the big monthly take-home number, the stacked bar with a legend and a text summary, the rent badge, the two tax stats, the monthly budget table, the safety net card, and the comparison table with a difference column.
 - **Do not port the JavaScript math.** All finance math stays in Ruby services (see "Where the math lives"). The only JavaScript allowed is a small Stimulus controller that submits the form when a control changes, plus the "What's this?" pop-overs.
 - The mockup simplifies some math (flat 7.65% payroll tax, different rent labels, a 6.5% loan rate). Where the mockup and this file disagree, **this file wins**.
 

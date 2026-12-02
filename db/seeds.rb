@@ -1,10 +1,12 @@
 # Real data for careers, cities and wage_estimates (from db/data/*.json).
-# Education levels and assumptions are still DUMMY (see CLAUDE.md, "Real data").
+# Education levels and assumptions are ESTIMATE rows (see CLAUDE.md, "Real data").
 # Safe to run more than once: rows are found by slug and updated.
 
 require "json"
 
-dummy = {source: "DUMMY", as_of: Date.current}
+# Education costs and monthly spending are our own estimates, not real data. The date is fixed
+# (written once), so running the seeds again never changes it.
+estimate_fields = {source: "ESTIMATE", as_of: Date.new(2026, 12, 2)}
 
 # Dates for the real rows. The JSON has the same facts as text; that text is kept
 # in the as_of_label and *_as_of string columns.
@@ -31,14 +33,14 @@ education_levels = [
   {name: "Master's degree", typical_borrow: 70_000}
 ]
 
-# Monthly dollars for food, utilities, transport and fun are the same in every city for now.
+# Monthly dollars for food, transport and fun are the same in every city for now.
+# There is no utilities line: HUD Fair Market Rent already includes basic utilities.
 assumptions = [
   {key: "savings_rate", value: 0.15, min: 0.05, max: 0.30},
   {key: "safety_net_months", value: 3, min: 1, max: 6},
   {key: "loan_rate", value: 0.0652},
   {key: "loan_years", value: 10},
   {key: "food", value: 600},
-  {key: "utilities", value: 200},
   {key: "transport", value: 300},
   {key: "fun", value: 400}
 ]
@@ -133,9 +135,12 @@ Career.where(source: "DUMMY").destroy_all
 City.where(source: "DUMMY").destroy_all
 
 education_levels.each do |attrs|
-  EducationLevel.find_or_create_by!(name: attrs[:name]) { |level| level.assign_attributes(attrs.merge(dummy)) }
+  EducationLevel.find_or_initialize_by(name: attrs[:name]).update!(attrs.merge(estimate_fields))
 end
 
+# Old databases still have a utilities row from before this fix. Remove it.
+Assumption.where(key: "utilities").destroy_all
+
 assumptions.each do |attrs|
-  Assumption.find_or_create_by!(key: attrs[:key]) { |assumption| assumption.assign_attributes(attrs.merge(dummy)) }
+  Assumption.find_or_initialize_by(key: attrs[:key]).update!(attrs.merge(estimate_fields))
 end
