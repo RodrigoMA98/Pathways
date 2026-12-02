@@ -40,6 +40,12 @@ class Career < ApplicationRecord
   validates :slug, uniqueness: true, allow_nil: true
   validates :source, :as_of, presence: true
 
+  # Careers for a grouped dropdown: {"Healthcare" => [["Registered nurse", 1], ...], ...}
+  def self.grouped_for_select
+    order(:category, :name).group_by { |career| career.category || "Other" }
+      .transform_values { |careers| careers.map { |career| [career.name, career.id] } }
+  end
+
   # A salary is the middle (median) pay. Use the city's own median when we have it.
   # If not, fall back to the national median and say so. nil amount means no data at all.
   def salary_for(city)

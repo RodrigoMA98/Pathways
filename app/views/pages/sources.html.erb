@@ -1,0 +1,67 @@
+<% content_for :title, "Pathways: Data and sources" %>
+<% link_classes = "font-bold text-burgundy underline break-all" %>
+
+<section class="rounded-3xl border border-line bg-paper px-7 py-6" aria-labelledby="sources-heading">
+  <h2 class="text-[1.6rem] font-extrabold tracking-tight" id="sources-heading">Data and sources</h2>
+  <p class="mt-2 text-[1.05rem]">Where the numbers in this app come from.</p>
+
+  <dl class="mt-5 grid gap-5">
+    <div>
+      <dt class="text-[1.15rem] font-bold">Pay: BLS OEWS (May 2025)</dt>
+      <dd class="mt-1">
+        <% if @career_source %>
+          <%= @career_source.source %>.
+          <%= link_to @career_source.source_url, @career_source.source_url, class: link_classes %>.
+          As of: <%= @career_source.as_of_label || "Data coming soon" %>.
+        <% else %>
+          Data coming soon
+        <% end %>
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-[1.15rem] font-bold">Rent: HUD Fair Market Rent (FY2026)</dt>
+      <dd class="mt-1">
+        <% if @city_source %>
+          <%= @city_source.rent_source %>.
+          <%= link_to @city_source.rent_source_url, @city_source.rent_source_url, class: link_classes %>.
+          As of: <%= @city_source.rent_as_of || "Data coming soon" %>.
+        <% else %>
+          Data coming soon
+        <% end %>
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-[1.15rem] font-bold">State income tax: Tax Foundation state rates (2026)</dt>
+      <dd class="mt-1">
+        <% if @city_source %>
+          <%= @city_source.state_tax_source %>.
+          <%= link_to @city_source.state_tax_source_url, @city_source.state_tax_source_url, class: link_classes %>.
+          As of: <%= @city_source.state_tax_as_of || "Data coming soon" %>. Simplified estimate.
+        <% else %>
+          Data coming soon
+        <% end %>
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-[1.15rem] font-bold">Federal income tax: IRS 2026 brackets</dt>
+      <dd class="mt-1">
+        IRS Rev. Proc. 2025-32.
+        <%= link_to "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf", class: link_classes %>.
+        As of: tax year 2026, single filer. Standard deduction used: <%= money_or_soon(FederalTax::STANDARD_DEDUCTION) %>.
+        Social Security tax applies to pay up to <%= money_or_soon(PayrollTax::SOCIAL_SECURITY_WAGE_CAP) %>.
+      </dd>
+    </div>
+
+    <div>
+      <dt class="text-[1.15rem] font-bold">Student loans: Federal Student Aid</dt>
+      <dd class="mt-1">
+        Federal Student Aid, 2026-27 undergraduate loan rate.
+        <%= link_to "https://studentaid.gov/understand-aid/types/loans/subsidized-unsubsidized", "https://studentaid.gov/understand-aid/types/loans/subsidized-unsubsidized", class: link_classes %>.
+        Rate used in this app: <%= percent_or_soon(@loan_rate, 2) %>.
+      </dd>
+    </div>
+  </dl>
+</section>

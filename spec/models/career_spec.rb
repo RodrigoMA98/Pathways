@@ -39,4 +39,16 @@ RSpec.describe Career, type: :model do
       expect(career.salary_for(city)).to have_attributes(amount: nil, local: false)
     end
   end
+
+  describe ".grouped_for_select" do
+    it "groups name and id pairs by category, sorted by name" do
+      b = create(:career, name: "B job", category: "Trades")
+      a = create(:career, name: "A job", category: "Trades")
+      h = create(:career, name: "H job", category: "Health")
+
+      expect(described_class.grouped_for_select).to eq(
+        "Health" => [["H job", h.id]], "Trades" => [["A job", a.id], ["B job", b.id]]
+      )
+    end
+  end
 end

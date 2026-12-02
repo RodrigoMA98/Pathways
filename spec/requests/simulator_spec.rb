@@ -343,6 +343,7 @@ RSpec.describe "Simulator", type: :request do
 
     it "shows Data coming soon for unknown values" do
       WageEstimate.update_all(annual_median: nil)
+      Career.update_all(median: nil)
 
       get root_path
 

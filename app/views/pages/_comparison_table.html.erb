@@ -27,8 +27,8 @@
                 <span class="mt-1 inline-block rounded-full bg-gold px-2.5 py-0.5 text-[0.8rem] font-extrabold text-charcoal">Biggest gap</span>
               <% end %>
             </th>
-            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :a) %></td>
-            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :b) %></td>
+            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :a) %><%= national_tag if row.key == :salary && choices.choices_a.national_salary? %></td>
+            <td class="px-3.5 py-4 text-[1.35rem] font-extrabold tabular-nums"><%= comparison_cell(row, :b) %><%= national_tag if row.key == :salary && choices.choices_b.national_salary? %></td>
             <td class="px-3.5 py-4 font-extrabold tabular-nums <%= "rounded-r-2xl" if biggest %>"><%= comparison_difference(row) %></td>
           </tr>
         <% end %>

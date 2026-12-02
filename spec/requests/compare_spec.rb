@@ -131,7 +131,9 @@ RSpec.describe "Compare cities", type: :request do
   end
 
   it "shows Data coming soon for unknown values" do
-    WageEstimate.find_by!(career: Career.find_by!(name: "Registered nurse"), city: city("austin")).update!(annual_median: nil)
+    nurse = Career.find_by!(name: "Registered nurse")
+    WageEstimate.find_by!(career: nurse, city: city("austin")).update!(annual_median: nil)
+    nurse.update!(median: nil) # no national pay to fall back on either
 
     get compare_path
 

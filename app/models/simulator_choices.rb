@@ -23,11 +23,54 @@ class SimulatorChoices
     @months = snap(params[:months], MONTHS, MONTHS[:default])
   end
 
-  # Yearly pay for this career in this city. nil if we do not have it yet.
-  def annual_salary
+  # The salary rule (local median, else national median) lives in Career#salary_for.
+  def salary
     return if career.nil? || city.nil?
 
-    WageEstimate.find_by(career: career, city: city)&.annual_median
+    @salary ||= career.salary_for(city)
+  end
+
+  # Yearly pay for this career in this city. nil if we do not have it yet.
+  def annual_salary
+    salary&.amount
+  end
+
+  # True when the pay is the city's own median, false when it fell back to the national median.
+  def local_salary?
+    salary&.local
+  end
+
+  # True only when we have a national median to show because the local one is missing.
+  def national_salary?
+    !salary.nil? && !salary.amount.nil? && !salary.local
+  end
+
+  # The city's wage row for this career (local detail: low and high pay, sample size). nil if none.
+  def wage_estimate
+    return if career.nil? || city.nil?
+
+    @wage_estimate ||= WageEstimate.find_by(career: career, city: city)
+  end
+
+  # The words under the salary: where the pay comes from. nil when there is no pay to label.
+  def pay_label
+    if local_salary?
+      city.metro_area ? "Local pay, #{city.metro_area}" : "Local pay"
+    elsif national_salary?
+      "National data"
+    end
+  end
+
+  # [lower-end pay, upper-end pay] (the 10th and 90th percent marks). National figures when pay fell back.
+  def pay_range
+    return [nil, nil] if salary.nil?
+
+    local_salary? ? [wage_estimate&.wage_p10, wage_estimate&.wage_p90] : [career.p10, career.p90]
+  end
+
+  # True when the local estimate comes from a small sample.
+  def small_sample?
+    local_salary? && wage_estimate&.data_reliability == "lower"
   end
 
   # One bedroom rent per month. nil if we do not have it yet.

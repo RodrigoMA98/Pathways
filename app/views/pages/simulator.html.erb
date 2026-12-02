@@ -1,7 +1,7 @@
 <% content_for :title, "Pathways: Simulator" %>
 
 <div class="grid items-start gap-7 md:grid-cols-[290px_1fr]">
-  <%= render "choices", choices: @choices, careers: @careers, cities: @cities, education_levels: @education_levels %>
+  <%= render "choices", choices: @choices, career_options: @career_options, cities: @cities, education_levels: @education_levels %>
 
   <%= turbo_frame_tag "results" do %>
     <%= render "results", choices: @choices, results: @results %>

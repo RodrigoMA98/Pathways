@@ -17,7 +17,7 @@
     <div class="mt-4 grid gap-4.5 md:grid-cols-3">
       <div>
         <%= label_tag :compare_career, "Career", class: label_classes %>
-        <%= select_tag :career_id, options_from_collection_for_select(careers, :id, :name, choices.career&.id),
+        <%= select_tag :career_id, grouped_options_for_select(career_options, choices.career&.id),
               id: "compare_career", class: select_classes %>
       </div>
       <div>

@@ -16,7 +16,7 @@
         } do %>
     <div class="mt-4">
       <%= label_tag :career, "Career", class: label_classes %>
-      <%= select_tag :career_id, options_from_collection_for_select(careers, :id, :name, choices.career&.id),
+      <%= select_tag :career_id, grouped_options_for_select(career_options, choices.career&.id),
             id: "career", class: select_classes %>
     </div>
 

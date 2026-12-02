@@ -9,4 +9,5 @@ Rails.application.routes.draw do
 
   root "pages#simulator"
   get "compare", to: "pages#compare"
+  get "sources", to: "pages#sources"
 end

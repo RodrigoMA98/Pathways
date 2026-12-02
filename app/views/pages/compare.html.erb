@@ -1,7 +1,7 @@
 <% content_for :title, "Pathways: Compare cities" %>
 
 <div class="grid gap-5">
-  <%= render "compare_controls", choices: @choices, careers: @careers, cities: @cities %>
+  <%= render "compare_controls", choices: @choices, career_options: @career_options, cities: @cities %>
 
   <%= turbo_frame_tag "comparison" do %>
     <%= render "comparison_table", choices: @choices, comparison: @comparison %>

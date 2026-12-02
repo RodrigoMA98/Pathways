@@ -13,6 +13,16 @@
     <div class="text-[1.25rem] font-semibold">Salary: <%= money_or_soon(results.annual_salary) %> a year</div>
   </div>
 
+  <% if choices.pay_label %>
+    <p class="mt-2 text-[1rem] font-semibold" id="pay-label"><%= choices.pay_label %></p>
+  <% end %>
+  <% if choices.salary %>
+    <p class="mt-1 text-[1rem]" id="pay-range">Lower-end to upper-end pay: <%= pay_range_text(*choices.pay_range) %></p>
+    <% if choices.small_sample? %>
+      <p class="mt-1 text-[0.95rem]" id="small-sample-note">Some local estimates are based on small samples.</p>
+    <% end %>
+  <% end %>
+
   <p class="mt-3.5 border-t border-cream/35 pt-4 text-[1.1rem]">
     <% if results.monthly_salary && results.monthly_take_home %>
       On paper, that salary looks like <strong class="text-gold"><%= money_or_soon(results.monthly_salary) %></strong> a month.

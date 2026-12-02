@@ -61,6 +61,7 @@ RSpec.describe SimulatorChoices do
 
   it "returns nil for salary and rent when they are unknown" do
     WageEstimate.update_all(annual_median: nil)
+    Career.update_all(median: nil) # no local pay and no national pay to fall back on
     City.update_all(rent_1br_monthly: nil)
     choices = described_class.new({})
 
@@ -100,5 +101,44 @@ RSpec.describe SimulatorChoices do
 
     expect([choices.career, choices.city, choices.annual_salary, choices.monthly_rent]).to all(be_nil)
     expect(choices.borrow).to eq 0
+  end
+
+  it "falls back to the national median when the local one is unknown" do
+    nurse = Career.find_by!(slug: "registered-nurse")
+    WageEstimate.find_by!(career: nurse, city: City.find_by!(slug: "chicago")).update!(annual_median: nil)
+    choices = described_class.new({})
+
+    expect(choices.annual_salary).to eq nurse.median
+    expect(choices.local_salary?).to be false
+  end
+
+  describe "pay label, range and small sample flag" do
+    let(:nurse) { Career.find_by!(slug: "registered-nurse") }
+    let(:chicago) { City.find_by!(slug: "chicago") }
+
+    it "describes local pay" do
+      choices = described_class.new({})
+
+      expect(choices.pay_label).to eq "Local pay, Chicago-Naperville-Elgin, IL-IN"
+      expect(choices.national_salary?).to be false
+      expect(choices.pay_range).to eq [77_410, 119_260]
+      expect(choices.small_sample?).to be false
+    end
+
+    it "describes the national fallback" do
+      WageEstimate.find_by!(career: nurse, city: chicago).update!(annual_median: nil)
+      choices = described_class.new({})
+
+      expect(choices.pay_label).to eq "National data"
+      expect(choices.national_salary?).to be true
+      expect(choices.pay_range).to eq [nurse.p10, nurse.p90]
+    end
+
+    it "flags small samples only for local pay" do
+      row = WageEstimate.find_by!(data_reliability: "lower")
+      choices = described_class.new({career_id: row.career_id, city_id: row.city_id})
+
+      expect(choices.small_sample?).to be true
+    end
   end
 end

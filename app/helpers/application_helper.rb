@@ -22,6 +22,18 @@ module ApplicationHelper
     number_to_percentage(rate * 100, precision: digits)
   end
 
+  # "$77,410 to $119,260", or "Data coming soon" when either end is unknown.
+  def pay_range_text(low, high)
+    return "Data coming soon" if low.nil? || high.nil?
+
+    "#{money_or_soon(low)} to #{money_or_soon(high)}"
+  end
+
+  # Small tag next to a salary that is the national median, not the city's own.
+  def national_tag
+    safe_join([" ", content_tag(:span, "National data", class: "ml-1.5 whitespace-nowrap rounded-full border-2 border-current px-2 py-px text-[0.8rem] font-extrabold")])
+  end
+
   RENT_ICONS = {"check" => "\u2713", "warning" => "!", "cross" => "\u2715"}.freeze
 
   # The symbol for an icon name from RentAffordability.
